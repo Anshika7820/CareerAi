@@ -1,0 +1,20 @@
+{
+  "name": "careerai-frontend",
+  "version": "1.0.0",
+  "description": "AI-Ready Career Counselling & Skill Gap Analysis Client (Vercel Ready)",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve . -p 3000",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "careerai",
+    "skill-gap",
+    "sih-1666",
+    "sih-1628",
+    "career-counselling",
+    "vercel"
+  ],
+  "author": "CareerAI Team",
+  "license": "MIT"
+}

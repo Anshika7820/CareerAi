@@ -1,0 +1,218 @@
+@{
+    ViewData["Title"] = "Mock Interview Simulator";
+    var profile = ViewBag.Profile as StudentProfile;
+}
+
+<div class="row g-4 animate-fade-up">
+    <div class="col-lg-12">
+        <div class="glass-panel p-4 mb-2">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-800 mb-1"><i class="fas fa-microphone text-gradient me-2"></i>AI Mock Interview Simulator</h3>
+                    <p class="text-secondary-custom mb-0">Practice technical and behavioral interview questions tailored to your target career role. Get immediate feedback on clarity, completeness, and technical accuracy.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light);font-size:0.85rem">
+                        Role: @(profile?.TargetCareerRole?.Title ?? "Software Engineer")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question & Answer Form -->
+    <div class="col-lg-7">
+        <div class="glass-panel p-4 h-100 d-flex flex-column">
+            <!-- Question Selector / Progress -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-primary bg-opacity-25 text-primary-light" id="qCategory">Technical Round</span>
+                <span class="text-secondary-custom small" id="qCounter">Question 1 of 5</span>
+            </div>
+
+            <!-- Active Question Card -->
+            <div class="p-3 mb-3 rounded-3" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);">
+                <h5 class="fw-700 text-white mb-2" id="questionText">Explain how Dependency Injection works in ASP.NET Core and why it is beneficial.</h5>
+                <p class="text-secondary-custom small mb-0"><i class="fas fa-lightbulb text-warning me-1"></i>Tip: Mention service lifetimes (Transient, Scoped, Singleton) and loose coupling.</p>
+            </div>
+
+            <!-- Student Answer Field -->
+            <div class="mb-3 flex-grow-1">
+                <label class="form-label text-secondary-custom small d-flex justify-content-between">
+                    <span>Your Answer (Type or speak)</span>
+                    <span id="charCount" class="text-muted-custom">0 words</span>
+                </label>
+                <textarea id="studentAnswer" class="form-control h-100" style="min-height: 200px; font-family: inherit; font-size: 0.95rem; line-height: 1.6;" placeholder="Type your detailed response here... Example: Dependency Injection (DI) is a software design pattern used to achieve Inversion of Control between classes and their dependencies. In ASP.NET Core, it is a first-class citizen built directly into the framework..."></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-light" onclick="nextQuestion()">
+                    <i class="fas fa-forward me-1"></i>Skip / Next
+                </button>
+                <button type="button" id="btnSubmitAnswer" class="btn btn-primary flex-grow-1" onclick="submitAnswer()">
+                    <i class="fas fa-check-circle me-1"></i>Submit Answer for AI Evaluation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Results Panel -->
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100" id="feedbackPanel">
+            <div class="text-center py-5" id="evalPlaceholder">
+                <i class="fas fa-robot fs-1 text-muted-custom mb-3"></i>
+                <h5 class="text-muted-custom">Awaiting Submission</h5>
+                <p class="text-secondary-custom small">Submit your answer to get instant AI scoring across technical accuracy, clarity, and structural key points.</p>
+            </div>
+
+            <div id="evalContent" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-700 mb-0">Interview Feedback</h5>
+                    <span id="overallScoreBadge" class="badge fs-6 px-3 py-2">82% Score</span>
+                </div>
+
+                <!-- Scores Breakdown -->
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="p-2 text-center rounded-2" style="background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2);">
+                            <small class="text-secondary-custom d-block" style="font-size:0.75rem">Accuracy</small>
+                            <span class="fw-800 fs-5 text-gradient" id="scoreAccuracy">85%</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 text-center rounded-2" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2);">
+                            <small class="text-secondary-custom d-block" style="font-size:0.75rem">Clarity</small>
+                            <span class="fw-800 fs-5 text-success" id="scoreClarity">80%</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 text-center rounded-2" style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2);">
+                            <small class="text-secondary-custom d-block" style="font-size:0.75rem">Completeness</small>
+                            <span class="fw-800 fs-5 text-warning" id="scoreCompleteness">78%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Qualitative Feedback -->
+                <div class="p-3 mb-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                    <div class="fw-700 small mb-1 text-primary-light"><i class="fas fa-comment-dots me-1"></i>Evaluator Remarks</div>
+                    <p class="small text-secondary-custom mb-0" id="feedbackRemarks"></p>
+                </div>
+
+                <!-- Key Points Covered -->
+                <div class="p-3 rounded-3 mb-3" style="background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.15);">
+                    <div class="fw-700 small mb-2 text-success"><i class="fas fa-list-check me-1"></i>Ideal Answer Key Points</div>
+                    <ul class="list-unstyled mb-0 small text-secondary-custom" id="keyPointsList"></ul>
+                </div>
+
+                <button class="btn btn-outline-light btn-sm w-100" onclick="nextQuestion()">
+                    <i class="fas fa-arrow-right me-1"></i>Next Question
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const interviewQuestions = [
+    {
+        category: "Technical Round — Architecture",
+        question: "Explain how Dependency Injection works in ASP.NET Core and why it is beneficial.",
+        tip: "Mention service lifetimes (Transient, Scoped, Singleton) and loose coupling."
+    },
+    {
+        category: "Technical Round — Databases",
+        question: "What is the difference between clustered and non-clustered indexes in SQL Server, and when should you use each?",
+        tip: "Explain physical data ordering vs pointer B-tree structures."
+    },
+    {
+        category: "Technical Round — Algorithms",
+        question: "How would you detect a cycle in a singly linked list in O(N) time and O(1) space?",
+        tip: "Describe Floyd's Tortoise and Hare two-pointer cycle detection algorithm."
+    },
+    {
+        category: "System Design — Web Applications",
+        question: "How would you design a rate-limiting system for a public REST API to prevent abuse?",
+        tip: "Discuss Token Bucket or Leaky Bucket algorithms and Redis for distributed tracking."
+    },
+    {
+        category: "Behavioral / HR Round",
+        question: "Tell me about a challenging bug you encountered in a project and how you diagnosed and resolved it.",
+        tip: "Use the STAR method (Situation, Task, Action, Result) in your answer."
+    }
+];
+
+let currentIndex = 0;
+
+function updateWordCount() {
+    const text = document.getElementById('studentAnswer').value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    document.getElementById('charCount').innerText = `${words} words`;
+}
+
+document.getElementById('studentAnswer').addEventListener('input', updateWordCount);
+
+function loadQuestion(index) {
+    currentIndex = index % interviewQuestions.length;
+    const q = interviewQuestions[currentIndex];
+    document.getElementById('qCategory').innerText = q.category;
+    document.getElementById('qCounter').innerText = `Question ${currentIndex + 1} of ${interviewQuestions.length}`;
+    document.getElementById('questionText').innerText = q.question;
+    document.getElementById('studentAnswer').value = '';
+    updateWordCount();
+    document.getElementById('evalPlaceholder').style.display = 'block';
+    document.getElementById('evalContent').style.display = 'none';
+}
+
+function nextQuestion() {
+    loadQuestion(currentIndex + 1);
+}
+
+async function submitAnswer() {
+    const answer = document.getElementById('studentAnswer').value.trim();
+    if (!answer) {
+        alert('Please write an answer before submitting.');
+        return;
+    }
+
+    const btn = document.getElementById('btnSubmitAnswer');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Evaluating...';
+
+    try {
+        const response = await fetch('/Student/EvaluateInterviewAnswer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question: interviewQuestions[currentIndex].question,
+                answer: answer,
+                category: interviewQuestions[currentIndex].category
+            })
+        });
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('evalPlaceholder').style.display = 'none';
+            document.getElementById('evalContent').style.display = 'block';
+
+            document.getElementById('overallScoreBadge').innerText = `${data.overallScore}% Score`;
+            document.getElementById('scoreAccuracy').innerText = `${data.accuracy}%`;
+            document.getElementById('scoreClarity').innerText = `${data.clarity}%`;
+            document.getElementById('scoreCompleteness').innerText = `${data.completeness}%`;
+            document.getElementById('feedbackRemarks').innerText = data.feedback;
+
+            const kpList = document.getElementById('keyPointsList');
+            kpList.innerHTML = '';
+            data.idealAnswerKeyPoints.forEach(kp => {
+                kpList.innerHTML += `<li class="mb-1"><i class="fas fa-check text-success me-2"></i>${kp}</li>`;
+            });
+        }
+    } catch (e) {
+        console.error(e);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i>Submit Answer for AI Evaluation';
+    }
+}
+</script>
+}

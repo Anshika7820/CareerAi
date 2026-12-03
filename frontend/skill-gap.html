@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Gap Analysis — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item active"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Skill Gap Analysis</h2><p>Your skills vs. target career requirements</p></div>
+    <div class="topbar-right">
+      <select class="form-select" style="width:200px" onchange="changeRole(this.value)" id="roleSelect"><option value="fullstack">Full Stack Developer</option><option value="data">Data Scientist</option><option value="devops">DevOps Engineer</option><option value="pm">Product Manager</option><option value="design">UI/UX Designer</option></select><button class="btn btn-outline btn-sm" onclick="downloadReport()"><i class="fas fa-download"></i> Report</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-label">Career Readiness</div><div class="stat-value green" id="readinessPct">0%</div><div class="stat-sub">vs. <span id="targetLabel">Target Role</span></div></div>
+      <div class="stat-card"><div class="stat-label">Skills Matched</div><div class="stat-value" id="matchedCount">0</div><div class="stat-sub" id="totalReqSub">of 0 required skills</div></div>
+      <div class="stat-card"><div class="stat-label">Critical Gaps</div><div class="stat-value" style="color:#DC2626" id="criticalCount">0</div><div class="stat-sub">Need urgent attention</div></div>
+      <div class="stat-card"><div class="stat-label">Est. Time to Ready</div><div class="stat-value" id="estWeeks">0 wks</div><div class="stat-sub" id="formulaHint" title="Weighted Readiness formula">Weighted benchmark</div></div>
+    </div>
+
+    <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.7rem 1rem;margin-bottom:1.15rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;font-size:0.76rem">
+      <div><strong style="color:var(--navy)">Proficiency Scale (0–5):</strong> <span class="badge badge-grey">0 Not Learned</span> <span class="badge badge-grey">1 Beginner</span> <span class="badge badge-amber">2 Basic</span> <span class="badge badge-navy">3 Intermediate</span> <span class="badge badge-green">4 Advanced</span> <span class="badge badge-green">5 Expert</span></div>
+      <span id="readinessFormulaBadge" style="color:var(--grey)"></span>
+    </div>
+
+    <!-- Combined Input Card: Resume Analyzer + Subject Assessments -->
+    <div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--navy)">
+      <div class="card-header-bar">
+        <div>
+          <h4><i class="fas fa-layer-group" style="color:var(--green)"></i> Combined Analyzer: Resume + Assessments</h4>
+          <p>Your Skill Gap combines your <strong>Resume Analyzer</strong> skills + <strong>Subject Assessment</strong> scores</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+          <span class="badge badge-navy" id="badgeAssessCount">0 Assessments Done</span>
+          <span class="badge badge-green" id="badgeResumeCount">0 Resume Skills</span>
+          <a href="assessments.html" class="btn btn-primary btn-sm"><i class="fas fa-clipboard-check"></i> Take Subject Tests</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid-2" style="gap:1.25rem;align-items:start">
+          <div>
+            <label class="form-label" style="font-weight:700"><i class="fas fa-file-alt" style="color:var(--green)"></i> Resume Analyzer (.pdf / .txt or paste resume text)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem">
+              <input type="file" id="sgResumeFile" accept=".pdf,.txt" class="form-control" style="flex:1;min-width:190px">
+              <button type="button" id="sgAnalyzeBtn" class="btn btn-green btn-sm" onclick="runResumeAnalyzer()"><i class="fas fa-magic"></i> Analyze &amp; Merge</button>
+            </div>
+            <textarea id="sgResumeText" class="form-control" rows="2" placeholder="Or paste resume text / skills & projects here (e.g. Built React + SQL REST APIs with C#, ASP.NET Core, Docker, Git)..."></textarea>
+            <div id="sgResumeOutput" style="margin-top:0.55rem;font-size:0.78rem"></div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.95rem 1.05rem">
+            <div style="font-size:0.84rem;font-weight:800;color:var(--navy);margin-bottom:0.45rem"><i class="fas fa-lightbulb" style="color:var(--amber)"></i> How Your Skill Gap Is Calculated</div>
+            <ul style="font-size:0.78rem;color:var(--charcoal);margin:0;padding-left:1.15rem;line-height:1.55">
+              <li><strong>Step 1 — Resume Analyzer:</strong> Scans your uploaded or pasted resume for real skills &amp; project depth (gives an initial baseline so nothing stays blank).</li>
+              <li><strong>Step 2 — Subject Assessments (10 MCQs each):</strong> Tests your true subject knowledge and verifies your level.</li>
+              <li><strong>Step 3 — Combined Skill Score:</strong> Merges Assessment + Resume evidence to pinpoint exact gaps (Critical &rarr; Ready) and unlocks recommended courses &amp; Daily Work Plan tasks.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="zeroSkillsNotice" class="hidden" style="background:var(--amber-subtle);border:1px solid #FDE68A;border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
+      <div>
+        <strong style="color:var(--navy);font-size:0.9rem"><i class="fas fa-radar" style="color:var(--amber)"></i> No verified assessments completed yet</strong>
+        <div style="font-size:0.8rem;color:var(--charcoal);margin-top:0.2rem">All skills start at 0% until verified. Complete a diagnostic assessment to populate your Skill Radar &amp; close gaps.</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <a href="assessments.html" class="btn btn-primary btn-sm"><i class="fas fa-clipboard-check"></i> Take Assessment</a>
+        <a href="work-plan.html" class="btn btn-outline btn-sm"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+      <!-- Radar Chart -->
+      <div class="card">
+        <div class="card-header-bar"><h4>Skill Radar</h4><p id="radarSubtitle">vs. Full Stack Developer</p></div>
+        <div class="card-body" style="display:flex;align-items:center;justify-content:center">
+          <div style="position:relative;width:100%;max-width:340px;height:300px;margin:0 auto">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gap Summary -->
+      <div class="card">
+        <div class="card-header-bar"><h4>Gap Overview</h4><p>Sorted by priority</p></div>
+        <div class="card-body" id="gapSummary"></div>
+      </div>
+    </div>
+
+    <!-- Plain-Language Actionable Gap Explanations -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-header-bar">
+        <div><h4>What to Learn Next (Simple Breakdown)</h4><p>Clear 0–5 level explanations, why each skill matters, next steps, and verified courses</p></div>
+        <a href="resources.html" class="btn btn-outline btn-sm"><i class="fas fa-book-open"></i> Open Full Course Catalog</a>
+      </div>
+      <div class="card-body" id="plainGapCards"></div>
+    </div>
+
+    <!-- Detailed Table -->
+    <div class="card">
+      <div class="card-header-bar">
+        <div><h4>Skill Competency Matrix (0–5 &amp; Benchmark %)</h4><p>Detailed breakdown with verification source</p></div>
+        <div class="pills">
+          <button class="pill active" onclick="filterSkills('all',this)">All</button>
+          <button class="pill" onclick="filterSkills('gap',this)">Gaps Only</button>
+          <button class="pill" onclick="filterSkills('met',this)">Met</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Skill</th><th>Assessment</th><th>Resume</th><th>Combined Level</th><th>Expected</th><th>Gap</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="skillTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const roleMap = { fullstack: 8, data: 3, devops: 5, pm: 1, design: 7 };
+let liveSkills = [];
+let currentFilter = 'all';
+let radarChart = null;
+
+async function changeRole(r) {
+  const careerId = parseInt(r, 10) || roleMap[r] || null;
+  await loadSkillGapFromApi(careerId);
+}
+
+async function runResumeAnalyzer() {
+  const fileEl = document.getElementById('sgResumeFile');
+  const textEl = document.getElementById('sgResumeText');
+  const outEl = document.getElementById('sgResumeOutput');
+  const btn = document.getElementById('sgAnalyzeBtn');
+  const file = fileEl?.files?.[0] || null;
+  const txt = textEl?.value.trim() || '';
+  if (!file && !txt) {
+    api.showToast('Select a .pdf/.txt resume OR paste your resume skills/projects text first.', 'warning');
+    return;
+  }
+  btn.disabled = true;
+  const res = await api.analyzeResumeCombined(file, txt);
+  btn.disabled = false;
+  if (res && res.success) {
+    api.showToast(res.message || 'Resume analyzed & combined!', 'success');
+    const chips = (res.detectedSkills || []).map(s => `<span class="chip" style="background:#EAF4EE;color:#166534">${api.escapeHtml(s.name)} (+${s.resumeScore}%)</span>`).join(' ');
+    outEl.innerHTML = `<div style="color:var(--green-dark);margin-bottom:0.35rem"><i class="fas fa-check-circle"></i> ${api.escapeHtml(res.message)}</div><div style="display:flex;flex-wrap:wrap;gap:0.35rem">${chips}</div>`;
+    const activeCareerId = parseInt(document.getElementById('roleSelect')?.value || '0', 10) || null;
+    await Promise.all([loadSkillGapFromApi(activeCareerId), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Resume analysis failed.', 'error');
+    if (outEl) outEl.innerHTML = `<span style="color:var(--red)">${api.escapeHtml(res?.message || 'Unable to analyze resume.')}</span>`;
+  }
+}
+
+async function loadSkillGapFromApi(careerId = null) {
+  const res = await api.getStudentSkillGaps(careerId);
+  if (res && res.success) {
+    document.getElementById('targetLabel').textContent = res.careerTitle;
+    document.getElementById('radarSubtitle').textContent = 'vs. ' + res.careerTitle;
+    if (res.analysisSummary) {
+      const ba = document.getElementById('badgeAssessCount');
+      const br = document.getElementById('badgeResumeCount');
+      if (ba) ba.textContent = `${res.analysisSummary.completedAssessments || 0} Assessment(s) Done`;
+      if (br) br.textContent = `${res.analysisSummary.resumeSkillsDetected || 0} Resume Skill(s)`;
+    }
+    liveSkills = (res.gaps || []).map(g => ({
+      skillId: g.skillId,
+      name: g.name,
+      yours: g.currentLevel,
+      req: g.requiredLevel,
+      assessScore: g.assessmentScore ?? 0,
+      resumeScore: g.resumeScore ?? 0,
+      recommendedAssessmentId: g.recommendedAssessmentId || 1,
+      cur5: g.currentProficiency ?? Math.min(5, Math.ceil((g.currentLevel || 0) / 20)),
+      req5: g.requiredProficiency ?? Math.min(5, Math.ceil((g.requiredLevel || 0) / 20)),
+      gapLevels: g.gapLevels ?? 0,
+      curLabel: g.currentLevelLabel || '',
+      reqLabel: g.requiredLevelLabel || '',
+      evidenceSource: g.evidenceSource || 'Unassessed',
+      whyItMatters: g.whyItMatters || '',
+      plainExplanation: g.plainExplanation || '',
+      actionSteps: g.actionSteps || [],
+      verificationMethod: g.verificationMethod || '',
+      suggestedCourses: g.suggestedCourses || [],
+      priority: g.gapSize <= 0 ? 'Met' : (g.gapCategory || 'High')
+    }));
+    const rfEl = document.getElementById('readinessFormulaBadge');
+    if (rfEl && res.readinessFormula) rfEl.textContent = res.readinessFormula;
+    renderAll(res.readinessScore);
+  }
+}
+
+function renderAll(readinessOverride = null) {
+  const skills = liveSkills;
+  const met = skills.filter(s => s.yours >= s.req).length;
+  const critical = skills.filter(s => s.priority === 'Critical').length;
+  const pct = readinessOverride !== null ? readinessOverride : (skills.length ? Math.round((met / skills.length) * 100) : 0);
+  document.getElementById('readinessPct').textContent = pct + '%';
+  document.getElementById('matchedCount').textContent = met;
+  document.getElementById('totalReqSub').textContent = `of ${skills.length} required skills`;
+  document.getElementById('criticalCount').textContent = critical;
+  const totalGap = skills.reduce((sum, s) => sum + Math.max(0, s.req - s.yours), 0);
+  const estWks = totalGap === 0 ? 0 : Math.max(2, Math.round(totalGap / 30));
+  const estEl = document.getElementById('estWeeks');
+  if (estEl) estEl.textContent = estWks === 0 ? 'Ready' : `${estWks} wks`;
+
+  const notice = document.getElementById('zeroSkillsNotice');
+  if (notice) {
+    if (skills.length && skills.every(s => s.yours === 0)) {
+      notice.classList.remove('hidden');
+      notice.style.display = 'flex';
+    } else {
+      notice.classList.add('hidden');
+      notice.style.display = 'none';
+    }
+  }
+
+  const labels = skills.slice(0, 8).map(s => s.name);
+  const yours = skills.slice(0, 8).map(s => s.yours);
+  const req = skills.slice(0, 8).map(s => s.req);
+  if (radarChart) radarChart.destroy();
+  radarChart = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Your Skills', data: yours, backgroundColor: 'rgba(82,125,104,0.2)', borderColor: '#527D68', borderWidth: 2, pointBackgroundColor: '#527D68' },
+        { label: 'Required', data: req, backgroundColor: 'rgba(25,54,83,0.1)', borderColor: '#193653', borderWidth: 2, pointBackgroundColor: '#193653' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, font: { size: 10 } }, grid: { color: '#E2E8F0' } } } }
+  });
+
+  const topGaps = skills.filter(s => s.yours < s.req).sort((a, b) => (b.req - b.yours) - (a.req - a.yours)).slice(0, 5);
+  document.getElementById('gapSummary').innerHTML = topGaps.length ? topGaps.map(s => {
+    const gap = s.req - s.yours;
+    return `<div style="margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.3rem">
+        <span style="font-size:0.83rem;font-weight:600;color:var(--navy)">${api.escapeHtml(s.name)}</span>
+        <span class="badge ${s.priority === 'Critical' ? 'badge-red' : s.priority === 'High' ? 'badge-amber' : 'badge-grey'}">${s.priority}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${s.priority === 'Critical' ? 'danger' : s.priority === 'High' ? 'warning' : ''}" style="width:${s.yours}%"></div></div>
+      <div style="font-size:0.72rem;color:var(--grey);margin-top:0.2rem">${s.yours}% / ${s.req}% required — Gap: ${gap}%</div>
+    </div>`;
+  }).join('') : '<p style="font-size:0.84rem;color:var(--green)">All required role benchmarks are met!</p>';
+
+  const plainBox = document.getElementById('plainGapCards');
+  if (plainBox) {
+    const missing = skills.filter(s => s.yours < s.req).sort((a, b) => (b.req - b.yours) - (a.req - a.yours));
+    plainBox.innerHTML = missing.length ? missing.map(s => `
+      <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.15rem;margin-bottom:0.9rem;border-left:4px solid ${s.priority==='Critical'?'var(--red)':s.priority==='High'?'var(--amber)':'var(--navy)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.45rem">
+          <div>
+            <strong style="font-size:0.98rem;color:var(--navy)">${api.escapeHtml(s.name)} — ${api.escapeHtml(s.priority)} Priority</strong>
+            <span class="badge badge-navy" style="margin-left:6px">Combined: Lv ${s.cur5}/5 (${s.yours}%) &rarr; Need Lv ${s.req5}/5 (${s.req}%)</span>
+            <span class="badge badge-grey" style="margin-left:4px">Assessment: ${s.assessScore}% | Resume: ${s.resumeScore}%</span>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center">
+            <span class="badge ${s.gapLevels > 0 ? 'badge-red' : 'badge-green'}">${s.gapLevels > 0 ? `Gap: ${s.gapLevels} level(s)` : 'Met'}</span>
+            <a href="take-test.html?id=${s.recommendedAssessmentId}" class="btn btn-primary btn-sm"><i class="fas fa-clipboard-check"></i> Take 10-Q Test</a>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--charcoal);margin:0 0 0.45rem"><strong>Why this matters:</strong> ${api.escapeHtml(s.whyItMatters)} ${api.escapeHtml(s.plainExplanation)}</p>
+        <div style="font-size:0.78rem;color:var(--navy);font-weight:700;margin-bottom:0.25rem">What you should do next:</div>
+        <ol style="font-size:0.78rem;color:var(--charcoal);padding-left:1.2rem;margin:0 0 0.55rem">${(s.actionSteps || []).map(st => `<li>${api.escapeHtml(st)}</li>`).join('')}</ol>
+        ${(s.suggestedCourses && s.suggestedCourses.length) ? `<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;margin-bottom:0.45rem"><span style="font-size:0.74rem;font-weight:700;color:var(--grey)">Recommended Learning:</span>${s.suggestedCourses.map(c => `<a href="${c.url}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;color:var(--navy)"><i class="fas fa-external-link-alt" style="font-size:0.65rem"></i> ${api.escapeHtml(c.title)} (${api.escapeHtml(c.pricingType || (c.isFree ? 'Free' : 'Paid'))})</a>`).join('')}</div>` : ''}
+        <div style="font-size:0.74rem;color:var(--green-dark)"><i class="fas fa-award"></i> <strong>How to prove improvement:</strong> ${api.escapeHtml(s.verificationMethod)}</div>
+      </div>`).join('') : '<p style="font-size:0.85rem;color:var(--green);margin:0"><i class="fas fa-check-circle"></i> You meet every required proficiency level for this target career!</p>';
+  }
+
+  renderTable(skills);
+}
+
+function filterSkills(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.pills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(liveSkills);
+}
+
+function renderTable(skills) {
+  let list = skills;
+  if (currentFilter === 'gap') list = skills.filter(s => s.yours < s.req);
+  else if (currentFilter === 'met') list = skills.filter(s => s.yours >= s.req);
+  document.getElementById('skillTable').innerHTML = list.map(s => {
+    const gap = Math.max(0, s.req - s.yours);
+    const priClass = s.priority === 'Critical' ? 'badge-red' : s.priority === 'High' ? 'badge-amber' : s.priority === 'Medium' ? 'badge-grey' : 'badge-green';
+    return `<tr>
+      <td><strong>${api.escapeHtml(s.name)}</strong></td>
+      <td><span class="badge ${s.assessScore > 0 ? 'badge-green' : 'badge-grey'}">${s.assessScore > 0 ? s.assessScore + '%' : 'Not tested'}</span></td>
+      <td><span class="badge ${s.resumeScore > 0 ? 'badge-navy' : 'badge-grey'}">${s.resumeScore > 0 ? s.resumeScore + '% Found' : 'Not in resume'}</span></td>
+      <td><div style="display:flex;align-items:center;gap:0.45rem"><span class="badge badge-navy">${s.cur5}/5 ${api.escapeHtml(s.curLabel)}</span><span style="font-size:0.74rem;color:var(--grey)">(${s.yours}%)</span></div></td>
+      <td style="font-size:0.83rem;font-weight:600;color:var(--navy)">${s.req5}/5 ${api.escapeHtml(s.reqLabel)} (${s.req}%)</td>
+      <td><span style="font-size:0.83rem;font-weight:600;color:${gap > 0 ? '#DC2626' : '#2D6A4F'}">${gap > 0 ? `${s.gapLevels} lvl (-${gap}%)` : '✓ Ready'}</span></td>
+      <td><span class="badge ${priClass}">${s.priority}</span></td>
+      <td>${gap > 0 ? `<a href="take-test.html?id=${s.recommendedAssessmentId}" class="btn btn-outline btn-sm"><i class="fas fa-clipboard-check"></i> Test Subject</a>` : '<span style="color:var(--green);font-size:0.8rem"><i class="fas fa-check"></i> On track</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function downloadReport() {
+  const txt = `CareerPath Skill Gap Report (${document.getElementById('targetLabel').textContent})\nReadiness: ${document.getElementById('readinessPct').textContent}\n` +
+    liveSkills.map(s => `- ${s.name}: ${s.yours}% / ${s.req}% (${s.priority})`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'skill-gap-report.txt';
+  a.click();
+  api.showToast('Career report downloaded!', 'success');
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const u = api.initProfile(['Student']);
+  if (!u) return;
+  const careers = await api.getCareers();
+  const sel = document.getElementById('roleSelect');
+  if (Array.isArray(careers) && careers.length && sel) {
+    sel.innerHTML = careers.map(c => `<option value="${c.id}" ${c.id === u.targetCareerId ? 'selected' : ''}>${api.escapeHtml(c.title)}</option>`).join('');
+  }
+  await loadSkillGapFromApi(u.targetCareerId || null);
+});
+</script>
+</body>
+</html>

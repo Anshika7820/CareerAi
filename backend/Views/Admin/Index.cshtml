@@ -1,0 +1,122 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin Dashboard"; ViewData["BodyClass"] = "admin-layout"; }
+
+<div class="mb-4 animate-fade-up">
+    <h3>Admin Dashboard</h3>
+    <p class="text-secondary-custom">System overview and management.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6 animate-fade-up">
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-user-graduate"></i></div>
+            <div>
+                <div class="stat-value text-gradient">@Model.TotalStudents</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.1s">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div>
+                <div class="stat-value" style="color:#34D399">@Model.TotalMentors</div>
+                <div class="stat-label">Total Mentors</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="fas fa-clipboard-list"></i></div>
+            <div>
+                <div class="stat-value" style="color:#FCD34D">@Model.TotalAssessments</div>
+                <div class="stat-label">Assessments Taken</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.3s">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-user-clock"></i></div>
+            <div>
+                <div class="stat-value" style="color:#F87171">@Model.PendingMentorApprovals</div>
+                <div class="stat-label">Pending Mentors</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100 animate-fade-up" style="animation-delay:.2s">
+            <div class="card-header"><i class="fas fa-chart-pie me-2"></i>Students by Career Goal</div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height:300px">
+                @if (Model.StudentsByCareer.Any())
+                {
+                    <canvas id="careerChart"></canvas>
+                }
+                else
+                {
+                    <p class="text-secondary-custom">No data available.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100 animate-fade-up" style="animation-delay:.3s">
+            <div class="card-header"><i class="fas fa-chart-bar me-2"></i>Most Common Skill Gaps</div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height:300px">
+                @if (Model.TopSkillGaps.Any())
+                {
+                    <canvas id="gapChart"></canvas>
+                }
+                else
+                {
+                    <p class="text-secondary-custom">No data available.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const careerData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StudentsByCareer));
+    if (Object.keys(careerData).length > 0) {
+        new Chart(document.getElementById('careerChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(careerData),
+                datasets: [{
+                    data: Object.values(careerData),
+                    backgroundColor: ['#6C63FF', '#10B981', '#F59E0B', '#EF4444', '#3B82F6'],
+                    borderWidth: 0
+                }]
+            },
+            options: { plugins: { legend: { position: 'right', labels: { color: '#94A3B8' } } } }
+        });
+    }
+
+    const gapData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopSkillGaps));
+    if (Object.keys(gapData).length > 0) {
+        new Chart(document.getElementById('gapChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(gapData),
+                datasets: [{
+                    label: 'Number of Students',
+                    data: Object.values(gapData),
+                    backgroundColor: 'rgba(239,68,68,0.7)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                scales: { 
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94A3B8' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+</script>
+}

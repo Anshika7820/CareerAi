@@ -1,0 +1,14 @@
+# CareerAI — Admin Portal Test Report
+
+**Verified Page & APIs:** `admin.html`, `AdminApiController` (`/api/admin/*`), `GET /api/announcements`.
+
+| Test ID | Module | Test Scenario | Preconditions | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|---|
+| ADM-01 | Admin Overview & 3-Role Verification | Load Admin Overview stats, users, mentors, bookings, Razorpay transactions, templates, announcements, audit logs | Signed in as `admin@careerai.com` | `GET /api/admin/overview` & Playwright open `admin.html` | Strictly `Student`, `Mentor`, `Admin` roles returned; stats populated | Verified exact 3 roles & live counts | PASS |
+| ADM-02 | Add Mentor (UI Modal & Live Sync) | Admin clicks `Add Mentor`, enters `123456` password, submits | Admin open on `admin.html` | Fill modal (`Playwright Mentor`), submit -> inspect `#usersTable` & `#approvedMentorsTable` | Success toast, mentor appears immediately in both Approved Mentors and All Platform Users | Verified in live Playwright Chromium (`test_mentor_and_admin_portals_and_live_user_creation_ui`) | PASS |
+| ADM-03 | Add Student & Registration Sync | Admin adds Student (`123456`), and public `register.html` registers Student | Backend running | `POST /api/admin/users` (Student) & `POST /api/auth/register` -> `GET /api/admin/overview` | Both students appear in Admin `users` list and generate Admin notifications | Verified in live API + DB checks | PASS |
+| ADM-04 | Account Suspension / Deactivation | Admin suspends Student account | Student account exists | `POST /api/admin/users/{id}/toggle` | `IsActive = false`, AuditLog recorded, profile history preserved, login blocked | Verified `IsActive = 0` & login rejected | PASS |
+| ADM-05 | Career, Assessment & Resource Catalogs | Admin adds Career Profile, Assessment Bank & Learning Resource | Admin session | `POST /api/admin/careers`, `/assessments`, `/resources` | Saved in DB and Student notifications broadcast via SignalR | Verified all 3 persisted & notifications delivered | PASS |
+| ADM-06 | Work Plan Templates | Admin views seeded templates and creates new template | Admin session | `POST /api/admin/work-plan-templates` | Persists `WorkPlanTemplate` in SQLite | Verified template created & returned in overview | PASS |
+| ADM-07 | Targeted Announcements | Admin publishes Student-only DB announcement | Admin session | `POST /api/admin/announcements` (`Students Only`) -> Student `GET /api/announcements` | Saved in `Announcements` table & visible on Student dashboard + Notification bell | Verified audience filtering & notification | PASS |
+| ADM-08 | System Settings & Skill Mapping UI | Dedicated standalone Settings panel | Inspected `admin.html` | Checked sidebar navigation | Overview, Users, Mentors, Bookings, Payments, Jobs, Assessments, Courses, Templates, Notifications, Announcements, Audit Logs present | Dedicated System Settings page not implemented as standalone view | NOT TESTED |

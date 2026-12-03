@@ -1,0 +1,91 @@
+@{ ViewData["Title"] = "AI Career Assistant"; }
+
+<div class="row justify-content-center h-100">
+    <div class="col-lg-8 h-100 d-flex flex-column pb-4">
+        <div class="mb-3 animate-fade-up">
+            <h4><i class="fas fa-comment-dots me-2 text-gradient"></i>Career Assistant</h4>
+            <p class="text-secondary-custom small">Ask about career paths, interview prep, or your skill gaps.</p>
+        </div>
+
+        <div class="chat-container flex-grow-1 animate-fade-up" style="animation-delay:.1s">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message-bubble bot">
+                    Hello! 👋 I'm your CareerAI assistant. I can help with:
+                    - Career recommendations
+                    - Skill gap analysis
+                    - Interview preparation
+                    - Career roadmaps
+                    
+                    What would you like to know?
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="form-control bg-transparent border-glass text-light" placeholder="Type your message..." />
+                <button class="btn btn-primary px-4" id="btnSend"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 mt-3 flex-wrap animate-fade-up" style="animation-delay:.2s">
+            <button class="tip-chip" onclick="askQuestion('What are my top skill gaps?')">My skill gaps</button>
+            <button class="tip-chip" onclick="askQuestion('What should I study next?')">Next step</button>
+            <button class="tip-chip" onclick="askQuestion('How to prepare for interviews?')">Interview prep</button>
+            <button class="tip-chip" onclick="askQuestion('Average salary for this role?')">Salary</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    const input = document.getElementById('chatInput');
+    const messages = document.getElementById('chatMessages');
+    const btnSend = document.getElementById('btnSend');
+
+    async function sendMessage(text) {
+        if(!text.trim()) return;
+        
+        // Add user message
+        const userMsg = document.createElement('div');
+        userMsg.className = 'message-bubble user';
+        userMsg.innerText = text;
+        messages.appendChild(userMsg);
+        
+        input.value = '';
+        messages.scrollTop = messages.scrollHeight;
+        
+        // Show typing indicator
+        const typingMsg = document.createElement('div');
+        typingMsg.className = 'message-bubble bot text-muted-custom';
+        typingMsg.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Thinking...';
+        messages.appendChild(typingMsg);
+        messages.scrollTop = messages.scrollHeight;
+        
+        try {
+            const res = await fetch('/api/chatbot/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await res.json();
+            
+            // Replace typing with actual message (rendered via markdown)
+            typingMsg.innerHTML = marked.parse(data.reply);
+            typingMsg.classList.remove('text-muted-custom');
+        } catch(e) {
+            typingMsg.innerHTML = 'Sorry, I am having trouble connecting to the server.';
+        }
+        
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    btnSend.addEventListener('click', () => sendMessage(input.value));
+    input.addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') sendMessage(input.value);
+    });
+    
+    function askQuestion(q) {
+        sendMessage(q);
+    }
+</script>
+}

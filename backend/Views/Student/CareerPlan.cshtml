@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "30-60-90 Day Career Action Plan";
+    var profile = ViewBag.Profile as StudentProfile;
+}
+
+<div class="row g-4 animate-fade-up">
+    <div class="col-lg-12">
+        <div class="glass-panel p-4 mb-2">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-800 mb-1"><i class="fas fa-calendar-check text-gradient me-2"></i>Personalized 30-60-90 Day Career Action Plan</h3>
+                    <p class="text-secondary-custom mb-0">Structured milestone schedule and curated capstone projects to bridge your top skill gaps and achieve 100% job readiness.</p>
+                </div>
+                <span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light);font-size:0.85rem">
+                    Target Goal: @(profile?.TargetCareerRole?.Title ?? "Software Engineer")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 30-60-90 Timeline -->
+    <div class="col-lg-12">
+        <div class="row g-4">
+            <!-- 30 Days -->
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-panel p-4 h-100 position-relative border-top border-3" style="border-top-color: var(--primary-light) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light)">Phase 1 (Days 1–30)</span>
+                        <span class="fw-800 text-gradient fs-5">Foundation</span>
+                    </div>
+                    <h5 class="fw-700 mb-2">Core Skill Mastery</h5>
+                    <p class="text-secondary-custom small mb-3">Eliminate foundational gaps and solidify core programming / database concepts.</p>
+                    
+                    <ul class="list-unstyled small mb-4">
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-check-circle text-success mt-1"></i>
+                            <div><strong>Week 1-2:</strong> C# OOP & SOLID Principles deep dive.</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle-notch text-warning mt-1"></i>
+                            <div><strong>Week 3:</strong> SQL indexing, joins & query optimization.</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 4:</strong> ASP.NET Core MVC & Dependency Injection.</div>
+                        </li>
+                    </ul>
+                    <div class="p-3 rounded-2" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)">
+                        <small class="text-secondary-custom d-block mb-1">Target Milestone:</small>
+                        <span class="small fw-600 text-white">Complete C# & SQL Skill Assessments (&ge;75%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 60 Days -->
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-panel p-4 h-100 position-relative border-top border-3" style="border-top-color: #FBBF24 !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge" style="background:rgba(245,158,11,0.2);color:#FBBF24">Phase 2 (Days 31–60)</span>
+                        <span class="fw-800 fs-5 text-warning">Application</span>
+                    </div>
+                    <h5 class="fw-700 mb-2">Architecture & Projects</h5>
+                    <p class="text-secondary-custom small mb-3">Build end-to-end applications, implement REST APIs, and practice algorithmic problem solving.</p>
+                    
+                    <ul class="list-unstyled small mb-4">
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 5-6:</strong> Build REST API with EF Core & JWT Authentication.</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 7:</strong> DSA trees, graphs, and dynamic programming.</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 8:</strong> Dockerize application and configure CI/CD pipeline.</div>
+                        </li>
+                    </ul>
+                    <div class="p-3 rounded-2" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)">
+                        <small class="text-secondary-custom d-block mb-1">Target Milestone:</small>
+                        <span class="small fw-600 text-white">Deploy 1 Production-Grade Web Application</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 90 Days -->
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-panel p-4 h-100 position-relative border-top border-3" style="border-top-color: #34D399 !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge" style="background:rgba(16,185,129,0.2);color:#34D399">Phase 3 (Days 61–90)</span>
+                        <span class="fw-800 fs-5 text-success">Job Ready</span>
+                    </div>
+                    <h5 class="fw-700 mb-2">Interviews & Placement</h5>
+                    <p class="text-secondary-custom small mb-3">System design, resume optimization, mentor mock interviews, and active job applications.</p>
+                    
+                    <ul class="list-unstyled small mb-4">
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 9-10:</strong> System Design primers (caching, queues, microservices).</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 11:</strong> Complete 5 Mock Interviews & Resume ATS score &ge;85%.</div>
+                        </li>
+                        <li class="mb-2 d-flex gap-2 align-items-start">
+                            <i class="fas fa-circle text-secondary-custom mt-1" style="font-size:0.6rem"></i>
+                            <div><strong>Week 12:</strong> Request mentor 1:1 review & submit job applications.</div>
+                        </li>
+                    </ul>
+                    <div class="p-3 rounded-2" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)">
+                        <small class="text-secondary-custom d-block mb-1">Target Milestone:</small>
+                        <span class="small fw-600 text-white">Achieve 90%+ Career Readiness Score</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Project Showcase Section -->
+    <div class="col-lg-12 mt-4">
+        <div class="glass-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h4 class="fw-700 mb-1"><i class="fas fa-laptop-code text-gradient me-2"></i>Recommended Capstone Projects</h4>
+                    <p class="text-secondary-custom small mb-0">Build these high-impact portfolio projects specifically designed to cover your missing skill gaps.</p>
+                </div>
+                <a href="/Student/LearningPath" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-road me-1"></i>Back to Learning Path
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Project 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="career-card h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary bg-opacity-25 text-primary-light">Intermediate</span>
+                            <span class="text-muted-custom small"><i class="fas fa-clock me-1"></i>25-30 Hours</span>
+                        </div>
+                        <h5 class="fw-700 text-white mb-2">E-Commerce REST API Engine</h5>
+                        <p class="text-secondary-custom small mb-3 flex-grow-1">Build a robust backend with ASP.NET Core, Entity Framework Core, JWT Authentication, and Stripe payment gateway integration.</p>
+                        <div class="mb-3">
+                            <small class="text-secondary-custom d-block mb-2">Skills Demonstrated:</small>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-dark">ASP.NET Core</span>
+                                <span class="badge bg-dark">SQL</span>
+                                <span class="badge bg-dark">REST APIs</span>
+                                <span class="badge bg-dark">JWT</span>
+                            </div>
+                        </div>
+                        <a href="https://github.com" target="_blank" class="btn btn-outline-light btn-sm w-100 mt-auto">
+                            <i class="fab fa-github me-1"></i>View Guide & Starter Code
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="career-card h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-warning bg-opacity-25 text-warning">Advanced</span>
+                            <span class="text-muted-custom small"><i class="fas fa-clock me-1"></i>35-40 Hours</span>
+                        </div>
+                        <h5 class="fw-700 text-white mb-2">Real-Time Chat & Collaboration</h5>
+                        <p class="text-secondary-custom small mb-3 flex-grow-1">Distributed real-time messaging platform using ASP.NET SignalR, Redis Pub/Sub, and SQL Server with room presence management.</p>
+                        <div class="mb-3">
+                            <small class="text-secondary-custom d-block mb-2">Skills Demonstrated:</small>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-dark">SignalR</span>
+                                <span class="badge bg-dark">System Design</span>
+                                <span class="badge bg-dark">Redis</span>
+                                <span class="badge bg-dark">C#</span>
+                            </div>
+                        </div>
+                        <a href="https://github.com" target="_blank" class="btn btn-outline-light btn-sm w-100 mt-auto">
+                            <i class="fab fa-github me-1"></i>View Guide & Starter Code
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="career-card h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-success bg-opacity-25 text-success">Comprehensive</span>
+                            <span class="text-muted-custom small"><i class="fas fa-clock me-1"></i>40+ Hours</span>
+                        </div>
+                        <h5 class="fw-700 text-white mb-2">AI Career & Skill Analytics Platform</h5>
+                        <p class="text-secondary-custom small mb-3 flex-grow-1">Full-stack student counselling portal with assessment engine, skill-gap analysis radar, and mentor scheduling system.</p>
+                        <div class="mb-3">
+                            <small class="text-secondary-custom d-block mb-2">Skills Demonstrated:</small>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-dark">ASP.NET Core MVC</span>
+                                <span class="badge bg-dark">EF Core</span>
+                                <span class="badge bg-dark">Chart.js</span>
+                                <span class="badge bg-dark">Clean Architecture</span>
+                            </div>
+                        </div>
+                        <a href="https://github.com" target="_blank" class="btn btn-primary btn-sm w-100 mt-auto">
+                            <i class="fas fa-star me-1"></i>Current Platform
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

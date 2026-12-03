@@ -1,0 +1,62 @@
+@model List<CareerRole>
+@{ ViewData["Title"] = "Career Goal"; var profile = ViewBag.Profile as StudentProfile; }
+
+<div class="mb-4 animate-fade-up">
+    <h4>Choose Your Target Career</h4>
+    <p class="text-secondary-custom">Select the career you want to pursue. We'll generate a personalized skill gap analysis and learning roadmap.</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var career in Model)
+    {
+        bool isSelected = profile?.TargetCareerRoleId == career.Id;
+        <div class="col-lg-4 col-md-6 animate-fade-up">
+            <div class="career-card @(isSelected ? "selected" : "")">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon" style="background:rgba(108,99,255,0.15);color:var(--primary-light);width:48px;height:48px;font-size:1.1rem">
+                        <i class="fas @(career.Icon ?? "fa-briefcase")"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-700 mb-0">@career.Title</h6>
+                        <span class="badge badge-ready small">@(career.DemandLevel ?? "High") Demand</span>
+                    </div>
+                </div>
+                <p class="text-secondary-custom small mb-3">@career.Description</p>
+                @if (career.SkillRequirements.Any())
+                {
+                    <div class="mb-3">
+                        <div class="small fw-600 mb-1">Required Skills:</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var req in career.SkillRequirements.Take(5))
+                            {
+                                <span class="tip-chip">@req.Skill.Name</span>
+                            }
+                            @if (career.SkillRequirements.Count > 5)
+                            {
+                                <span class="tip-chip">+@(career.SkillRequirements.Count - 5)</span>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(career.AverageSalary))
+                {
+                    <div class="small text-muted-custom mb-3"><i class="fas fa-indian-rupee-sign me-1"></i>@career.AverageSalary</div>
+                }
+                <form asp-action="SetCareerGoal" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="careerRoleId" value="@career.Id" />
+                    <button type="submit" class="btn @(isSelected ? "btn-success" : "btn-primary") btn-sm w-100">
+                        @if (isSelected)
+                        {
+                            <i class="fas fa-check me-1"></i><span>Selected</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-bullseye me-1"></i><span>Select This Career</span>
+                        }
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

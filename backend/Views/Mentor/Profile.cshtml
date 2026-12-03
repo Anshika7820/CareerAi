@@ -1,0 +1,46 @@
+@model MentorProfile
+@{ ViewData["Title"] = "My Profile"; var user = ViewBag.User as ApplicationUser; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card animate-fade-up">
+            <div class="card-header"><i class="fas fa-user-circle me-2"></i>Mentor Profile</div>
+            <div class="card-body">
+                <form asp-action="Profile" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input name="FullName" class="form-control" value="@user?.FullName" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="@user?.Email" readonly style="opacity:.6" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="JobTitle" class="form-label">Job Title</label>
+                            <input asp-for="JobTitle" class="form-control" placeholder="e.g. Senior Software Engineer" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Company" class="form-label">Company</label>
+                            <input asp-for="Company" class="form-control" placeholder="e.g. Google, TCS" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="YearsOfExperience" class="form-label">Years of Experience</label>
+                            <input asp-for="YearsOfExperience" type="number" class="form-control" />
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Expertise" class="form-label">Expertise (comma separated)</label>
+                            <input asp-for="Expertise" class="form-control" placeholder="C#, ASP.NET Core, System Design" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Bio" class="form-label">Bio</label>
+                            <textarea asp-for="Bio" class="form-control" rows="4" placeholder="Share your experience and how you can help students..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4"><i class="fas fa-save me-2"></i>Save Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

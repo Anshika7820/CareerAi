@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counsellor Oversight — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Mentor (Counsellor)</span></div></div>
+  <nav class="sidebar-nav" id="mentorSidebarNav">
+    <div class="sidebar-section">Main</div>
+    <a href="mentor-dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+    <a href="mentor-dashboard.html#workplans" class="nav-item"><i class="fas fa-calendar-check"></i> Work Plan Manager</a>
+    <a href="counsellor.html" class="nav-item active"><i class="fas fa-users"></i> Student Oversight</a>
+    <div class="sidebar-section">Sessions</div>
+    <a href="mentor-dashboard.html#requests" class="nav-item"><i class="fas fa-inbox"></i> Requests <span class="badge badge-amber" id="reqBadge" style="margin-left:auto">0</span></a>
+    <a href="mentor-dashboard.html#scheduled" class="nav-item"><i class="fas fa-calendar-alt"></i> Scheduled</a>
+    <a href="mentor-dashboard.html#completed" class="nav-item"><i class="fas fa-check-circle"></i> Completed</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Student Oversight</h2><p>Monitor all assigned students' progress</p></div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="api.showToast('Oversight report downloaded!','success')"><i class="fas fa-download"></i> Export</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value">14</div><div class="stat-sub">Under your guidance</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Readiness</div><div class="stat-value green">68%</div><div class="stat-sub">+5% from last month</div></div>
+      <div class="stat-card"><div class="stat-label">At Risk</div><div class="stat-value" style="color:#DC2626">3</div><div class="stat-sub">Need urgent attention</div></div>
+      <div class="stat-card"><div class="stat-label">On Track</div><div class="stat-value green">11</div><div class="stat-sub">Following their roadmap</div></div>
+    </div>
+
+    <!-- Chart + Triage -->
+    <div class="grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+      <div class="card">
+        <div class="card-header-bar"><h4>Readiness Distribution</h4><p>All 14 students</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Triage Table -->
+    <div class="card">
+      <div class="card-header-bar">
+        <div><h4>Student Triage</h4><p>Progress and intervention needed</p></div>
+        <div style="display:flex;gap:0.5rem">
+          <div class="pills">
+            <button class="pill active" onclick="filterStudents('all',this)">All</button>
+            <button class="pill" onclick="filterStudents('risk',this)">At Risk</button>
+            <button class="pill" onclick="filterStudents('track',this)">On Track</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Goal</th><th>Readiness</th><th>Assessments</th><th>Last Activity</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="triageTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal-overlay hidden" id="fbModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem">
+      <div><h4>Add Feedback</h4><p id="fbStudentName">For student</p></div>
+      <button onclick="document.getElementById('fbModal').classList.add('hidden')" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--grey)"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="submitFeedback(event)">
+      <div class="form-group"><label class="form-label">Session Type</label>
+        <select class="form-select">
+          <option>Career Guidance</option><option>Mock Interview</option><option>Resume Review</option><option>Skill Assessment Review</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Session Date</label><input type="date" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Student Strength Areas</label><textarea class="form-control" rows="2" placeholder="What is the student doing well?"></textarea></div>
+      <div class="form-group"><label class="form-label">Areas for Improvement</label><textarea class="form-control" rows="2" placeholder="What needs to be worked on?"></textarea></div>
+      <div class="form-group"><label class="form-label">Action Items / Next Steps</label><textarea class="form-control" rows="2" placeholder="What should the student do before next session?"></textarea></div>
+      <div class="form-group"><label class="form-label">Overall Rating</label>
+        <select class="form-select"><option>5 - Excellent progress</option><option>4 - Good progress</option><option>3 - Average</option><option>2 - Needs improvement</option><option>1 - At risk</option></select>
+      </div>
+      <div style="display:flex;gap:0.6rem">
+        <button type="submit" class="btn btn-primary" style="flex:1"><i class="fas fa-save"></i> Save Feedback</button>
+        <button type="button" onclick="document.getElementById('fbModal').classList.add('hidden')" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => api.initProfile(['Mentor']));
+window.addEventListener('click',e=>{if(!e.target.closest('.profile-dropdown-wrap')&&!e.target.closest('#fbModal'))document.getElementById('profileMenu')?.classList.remove('open')});
+
+new Chart(document.getElementById('readinessChart'),{
+  type:'bar',
+  data:{
+    labels:['0–30%','31–50%','51–70%','71–85%','86–100%'],
+    datasets:[{label:'Students',data:[1,2,4,5,2],backgroundColor:['#DC2626','#D97706','#527D68','#193653','#2D6A4F'],borderRadius:4}]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#F1F5F9'}},x:{grid:{display:false}}}}
+});
+
+const goals=[
+  {goal:'Full Stack Developer',count:5,pct:36},
+  {goal:'Data Scientist',count:3,pct:21},
+  {goal:'UI/UX Designer',count:2,pct:14},
+  {goal:'Product Manager',count:2,pct:14},
+  {goal:'Others',count:2,pct:14},
+];
+const gbEl = document.getElementById('goalBreakdown');
+if (gbEl) gbEl.innerHTML=goals.map(g=>`
+  <div style="margin-bottom:0.9rem">
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem">
+      <span style="font-size:0.83rem;font-weight:600;color:var(--navy)">${g.goal}</span>
+      <span style="font-size:0.78rem;color:var(--grey)">${g.count} students</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${g.pct}%"></div></div>
+  </div>`).join('');
+
+const students=[
+  {name:'Anshika Demo',goal:'Full Stack Dev',readiness:72,tests:4,lastActive:'Nov 19, 2026',status:'On Track'},
+  {name:'Priya Kapoor',goal:'Data Scientist',readiness:35,tests:2,lastActive:'Nov 10, 2026',status:'At Risk'},
+  {name:'Rohit Kumar',goal:'Full Stack Dev',readiness:68,tests:4,lastActive:'Nov 17, 2026',status:'On Track'},
+  {name:'Sneha Reddy',goal:'UI/UX Designer',readiness:82,tests:5,lastActive:'Nov 18, 2026',status:'Excellent'},
+  {name:'Meena Gupta',goal:'Data Scientist',readiness:28,tests:1,lastActive:'Nov 1, 2026',status:'At Risk'},
+  {name:'Arjun Kapoor',goal:'DevOps',readiness:55,tests:3,lastActive:'Nov 14, 2026',status:'On Track'},
+  {name:'Riya Shah',goal:'Product Manager',readiness:70,tests:4,lastActive:'Nov 16, 2026',status:'On Track'},
+  {name:'Deepak Nair',goal:'Full Stack Dev',readiness:40,tests:2,lastActive:'Nov 5, 2026',status:'At Risk'},
+];
+
+let sfilt='all';
+function filterStudents(f,btn){
+  sfilt=f;
+  document.querySelectorAll('.pills .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderTriage();
+}
+
+function renderTriage(){
+  let list=students;
+  if(sfilt==='risk') list=students.filter(s=>s.status==='At Risk');
+  else if(sfilt==='track') list=students.filter(s=>s.status!=='At Risk');
+  const sc=s=>s.status==='Excellent'?'badge-green':s.status==='On Track'?'badge-navy':'badge-red';
+  const ttEl = document.getElementById('triageTable');
+  if (ttEl) ttEl.innerHTML=list.map(s=>`
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="color:var(--grey)">${s.goal}</td>
+      <td><div style="display:flex;align-items:center;gap:0.5rem"><div class="progress-bar" style="width:70px"><div class="progress-fill ${s.readiness<50?'danger':s.readiness<70?'warning':''}" style="width:${s.readiness}%"></div></div><span style="font-size:0.78rem">${s.readiness}%</span></div></td>
+      <td style="font-size:0.83rem;text-align:center">${s.tests}</td>
+      <td style="color:var(--grey)">${s.lastActive}</td>
+      <td><span class="badge ${sc(s)}">${s.status}</span></td>
+      <td><div style="display:flex;gap:0.4rem">
+        <button class="btn btn-outline btn-sm" onclick="api.showToast('Viewing ${s.name.split(' ')[0]}\'s assessment','success')"><i class="fas fa-chart-bar"></i></button>
+        <button class="btn btn-primary btn-sm" onclick="openFb('${s.name}')"><i class="fas fa-comment"></i> Feedback</button>
+        ${s.status==='At Risk'?`<button class="btn btn-danger btn-sm" onclick="api.showToast('Intervention alert sent to ${s.name.split(' ')[0]}','error')"><i class="fas fa-exclamation-triangle"></i></button>`:''}
+      </div></td>
+    </tr>`).join('');
+}
+
+function openFb(name){
+  document.getElementById('fbStudentName').textContent='For: '+name;
+  document.getElementById('fbModal').classList.remove('hidden');
+}
+function submitFeedback(e){
+  e.preventDefault();
+  document.getElementById('fbModal').classList.add('hidden');
+  api.showToast('Feedback saved successfully!','success');
+}
+
+renderTriage();
+document.addEventListener('DOMContentLoaded', () => api.initProfile(['Mentor']));
+</script>
+</body>
+</html>

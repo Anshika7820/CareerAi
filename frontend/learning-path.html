@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Path — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item active"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Learning Path</h2><p id="lpSubtitle">Personalized roadmap synchronized with your target career &amp; skill gaps</p></div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="exportRoadmapReport()"><i class="fas fa-download"></i> Export Report</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-label">Overall Progress</div><div class="stat-value green" id="lpOverallPct">0%</div><div class="stat-sub" id="lpPhasesDoneSub">0 of 0 phases done</div><div class="progress-bar mt-1"><div class="progress-fill" id="lpOverallBar" style="width:0%"></div></div></div>
+      <div class="stat-card"><div class="stat-label">Phases Completed</div><div class="stat-value" id="lpPhasesCount">0</div><div class="stat-sub" id="lpPhasesRemSub">0 remaining</div></div>
+      <div class="stat-card"><div class="stat-label">Work Plan Tasks Done</div><div class="stat-value" id="lpTasksDone">0</div><div class="stat-sub" id="lpTasksTotalSub">of 0 tasks</div></div>
+      <div class="stat-card"><div class="stat-label">Target Role</div><div class="stat-value" style="font-size:1.25rem;margin-top:0.25rem" id="lpCareerTitle">Loading...</div><div class="stat-sub">Synced with Skill Gap</div></div>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem;align-items:start">
+      <div class="card">
+        <div class="card-header-bar">
+          <div><h4>Dynamic Career Roadmap</h4><p id="lpTrackTag">Priority-ordered from your skill gaps</p></div>
+          <div class="pills">
+            <button class="pill active" onclick="filterWeeks('all',this)">All</button>
+            <button class="pill" onclick="filterWeeks('done',this)">Met</button>
+            <button class="pill" onclick="filterWeeks('pending',this)">Priority Gaps</button>
+          </div>
+        </div>
+        <div class="card-body" id="roadmapList"></div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-header-bar"><h4>Top Priority Focus</h4></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+              <div class="step-week" style="font-size:0.65rem" id="lpFocusBadge">P1</div>
+              <div>
+                <div style="font-size:0.9rem;font-weight:700;color:var(--navy)" id="lpFocusTitle">Loading priority...</div>
+                <div style="font-size:0.75rem;color:var(--grey)" id="lpFocusDesc">Synchronized from your current gaps</div>
+              </div>
+            </div>
+            <div id="weekTasks" style="margin-bottom:0.75rem"></div>
+            <a href="work-plan.html" class="btn btn-primary btn-block btn-sm"><i class="fas fa-calendar-check"></i> Open Daily Work Plan</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-bar"><h4>Recommended Course for Next Skill</h4></div>
+          <div class="card-body" id="lpRecCourseBox">
+            <p style="font-size:0.8rem;color:var(--grey)">Loading recommendation...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let roadmapData = null;
+let phases = [];
+let filterMode = 'all';
+
+function filterWeeks(f, btn) {
+  filterMode = f;
+  document.querySelectorAll('.pills .pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderRoadmap();
+}
+
+function renderRoadmap() {
+  let list = filterMode === 'done' ? phases.filter(p => p.done)
+    : filterMode === 'pending' ? phases.filter(p => !p.done)
+    : phases;
+  document.getElementById('roadmapList').innerHTML = list.length ? list.map(w => `
+    <div class="roadmap-step">
+      <div class="step-week ${w.done ? 'done' : ''}">
+        ${w.done ? '<i class="fas fa-check" style="font-size:0.75rem"></i>' : `Ph<br>${w.week}`}
+      </div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.3rem">
+          <strong style="font-size:0.88rem;color:var(--navy)">Phase ${w.week}: ${api.escapeHtml(w.title)}</strong>
+          <div style="display:flex;gap:0.3rem">
+            <span class="badge badge-navy">Lv ${w.currentProficiency}/${w.requiredProficiency}</span>
+            <span class="badge ${w.done ? 'badge-green' : 'badge-amber'}">${w.done ? 'Target Met' : w.priority + ' Priority'}</span>
+          </div>
+        </div>
+        <p style="font-size:0.76rem;margin-bottom:0.5rem;color:var(--charcoal)">${api.escapeHtml(w.description)}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem">
+          ${(w.tasks || []).map(t => `<span style="font-size:0.72rem;color:var(--charcoal);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:0.12rem 0.45rem">${w.done ? '<i class="fas fa-check" style="color:var(--green);font-size:0.6rem;margin-right:3px"></i>' : ''}${api.escapeHtml(t)}</span>`).join('')}
+        </div>
+      </div>
+    </div>`).join('') : '<p style="text-align:center;color:var(--grey);padding:1.5rem">No roadmap phases in this filter.</p>';
+}
+
+function exportRoadmapReport() {
+  if (!roadmapData) return;
+  const txt = `CareerPath Learning Roadmap (${roadmapData.careerTitle})\nProgress: ${roadmapData.overallProgress}% | Phases: ${roadmapData.phasesCompleted}/${roadmapData.totalPhases}\n\n` +
+    phases.map(p => `Phase ${p.week}: ${p.title} [Lv ${p.currentProficiency}/${p.requiredProficiency}] - ${p.description}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'learning-roadmap-report.txt';
+  a.click();
+  api.showToast('Dynamic roadmap report exported!', 'success');
+}
+
+async function loadDynamicRoadmap() {
+  const res = await api.getStudentLearningRoadmap();
+  if (!res || !res.success) return;
+  roadmapData = res;
+  phases = res.phases || [];
+  document.getElementById('lpSubtitle').textContent = `Personalized skill-gap roadmap for ${res.careerTitle}`;
+  document.getElementById('lpCareerTitle').textContent = res.careerTitle;
+  document.getElementById('lpTrackTag').textContent = `${res.careerTitle} (${res.totalPhases} sequenced phases)`;
+  document.getElementById('lpOverallPct').textContent = `${res.overallProgress}%`;
+  document.getElementById('lpOverallBar').style.width = `${res.overallProgress}%`;
+  document.getElementById('lpPhasesDoneSub').textContent = `${res.phasesCompleted} of ${res.totalPhases} phases met`;
+  document.getElementById('lpPhasesCount').textContent = res.phasesCompleted;
+  document.getElementById('lpPhasesRemSub').textContent = `${Math.max(0, res.totalPhases - res.phasesCompleted)} remaining`;
+  document.getElementById('lpTasksDone').textContent = res.tasksCompleted;
+  document.getElementById('lpTasksTotalSub').textContent = `of ${res.totalTasks} work plan tasks`;
+
+  const focus = phases.find(p => !p.done) || phases[0];
+  if (focus) {
+    document.getElementById('lpFocusBadge').textContent = `P${focus.week}`;
+    document.getElementById('lpFocusTitle').textContent = focus.title;
+    document.getElementById('lpFocusDesc').textContent = focus.description;
+    document.getElementById('weekTasks').innerHTML = (focus.tasks || []).map(t => `
+      <div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--charcoal)">
+        <i class="fas fa-arrow-right" style="color:var(--green);font-size:0.7rem"></i>
+        <span>${api.escapeHtml(t)}</span>
+      </div>`).join('');
+    const c = focus.recommendedResource;
+    document.getElementById('lpRecCourseBox').innerHTML = c ? `
+      <div class="course-provider">${api.escapeHtml(c.provider)} &bull; <span class="badge ${c.pricingType === 'Free' ? 'badge-green' : 'badge-amber'}">${api.escapeHtml(c.pricingType)}</span></div>
+      <div class="course-title">${api.escapeHtml(c.title)}</div>
+      <div class="course-meta"><span class="course-tag"><i class="fas fa-clock"></i> ${c.estimatedHours}h</span><span class="course-tag">${api.escapeHtml(c.difficulty)}</span></div>
+      <a href="${c.url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm btn-block"><i class="fas fa-external-link-alt"></i> Open Recommended Resource</a>
+    ` : '<p style="font-size:0.8rem;color:var(--grey)">Browse matched courses on the Courses page.</p><a href="resources.html" class="btn btn-outline btn-sm btn-block">Browse Catalog</a>';
+  }
+  renderRoadmap();
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  api.initProfile(['Student']);
+  await loadDynamicRoadmap();
+  window.addEventListener('careerai:notification', () => loadDynamicRoadmap());
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.profile-dropdown-wrap')) {
+      document.getElementById('profileMenu')?.classList.remove('open');
+    }
+  });
+});
+</script>
+</body>
+</html>

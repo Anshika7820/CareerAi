@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerPath — Career Guidance & Skill Development Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+
+<!-- Public Navbar -->
+<nav class="pub-nav">
+  <a href="index.html" class="pub-nav-brand">
+    <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(61,115,88,0.3)">
+      <i class="fas fa-route" style="color:#fff;font-size:1.05rem"></i>
+    </div>
+    <span>CareerPath</span>
+  </a>
+  <div class="pub-nav-links">
+    <a href="#features">Features</a>
+    <a href="#simulator">Career Simulator</a>
+    <a href="#how">How It Works</a>
+    <a href="#roles">Who It's For</a>
+    <a href="#courses">Courses</a>
+  </div>
+  <div class="pub-nav-actions">
+    <a href="login.html" class="btn btn-outline btn-sm"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+    <a href="register.html" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero Section (Reference: Campus to Career Lifestyle Visual) -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-pill">
+        <i class="fas fa-award" style="color:var(--green)"></i>
+        Inspired by Smart India Hackathon (SIH-1628 &amp; SIH-1666)
+      </div>
+      <h1>Campus to Career:<br><span class="highlight">Maximize Your Potential</span></h1>
+      <p>Helping students bridge the gap between education and industry through diagnostic skill assessments, real-time job role gap analysis, and 1-on-1 expert mentorship.</p>
+      
+      <!-- Key Value Checklist -->
+      <div class="hero-checklist">
+        <div class="hero-check-item"><i class="fas fa-check-circle"></i> Diagnostic Skill Gap Analysis</div>
+        <div class="hero-check-item"><i class="fas fa-check-circle"></i> 50+ Target Career Roadmaps</div>
+        <div class="hero-check-item"><i class="fas fa-check-circle"></i> Verified Expert Mentors</div>
+        <div class="hero-check-item"><i class="fas fa-check-circle"></i> 12-Week Personalized Tracks</div>
+      </div>
+
+      <div class="d-flex gap-2" style="flex-wrap:wrap">
+        <a href="register.html" class="btn btn-primary btn-lg"><i class="fas fa-rocket"></i> Launch Career Assessment</a>
+        <a href="login.html" class="btn btn-outline btn-lg"><i class="fas fa-sign-in-alt"></i> Sign In to Portal</a>
+      </div>
+
+      <!-- Live Counters -->
+      <div style="margin-top:2.5rem;display:flex;gap:2.5rem;flex-wrap:wrap">
+        <div>
+          <div style="font-family:var(--font-heading);font-size:1.75rem;font-weight:800;color:var(--navy)">5,200+</div>
+          <div style="font-size:0.8rem;color:var(--grey);font-weight:500">Students Evaluated</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-heading);font-size:1.75rem;font-weight:800;color:var(--navy)">120+</div>
+          <div style="font-size:0.8rem;color:var(--grey);font-weight:500">Industry Mentors</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-heading);font-size:1.75rem;font-weight:800;color:var(--navy)">94%</div>
+          <div style="font-size:0.8rem;color:var(--grey);font-weight:500">Placement Preparedness</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right-Hand Visual: Modern Lifestyle Card with Floating Live Widgets -->
+    <div class="hero-visual-card">
+      <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" 
+           alt="University Students Career Counselling" 
+           class="hero-visual-img">
+      
+      <!-- Floating Top Badge -->
+      <div class="floating-badge badge-top">
+        <div class="floating-badge-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div>
+          <div style="font-family:var(--font-heading);font-size:0.88rem;font-weight:800;color:var(--navy)">78% Readiness Score</div>
+          <div style="font-size:0.73rem;color:var(--green);font-weight:600"><i class="fas fa-arrow-up"></i> +16% after JavaScript Exam</div>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Badge -->
+      <div class="floating-badge badge-bottom">
+        <div class="floating-badge-icon blue">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        <div>
+          <div style="font-family:var(--font-heading);font-size:0.88rem;font-weight:800;color:var(--navy)">1-on-1 Mentorship Active</div>
+          <div style="font-size:0.73rem;color:var(--grey);font-weight:500">Dr. Priya Sharma &bull; Google</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Institutional Trust Strip -->
+<div class="trust-strip">
+  <p>In Collaboration &amp; Alignment With Academic Standards</p>
+  <div class="trust-logos">
+    <div class="trust-logo-item"><i class="fas fa-university"></i> AICTE Compliant</div>
+    <div class="trust-logo-item"><i class="fas fa-graduation-cap"></i> IIT Delhi Mentors</div>
+    <div class="trust-logo-item"><i class="fas fa-code-branch"></i> NPTEL Integrated</div>
+    <div class="trust-logo-item"><i class="fas fa-award"></i> SIH Problem Statements</div>
+    <div class="trust-logo-item"><i class="fas fa-laptop-code"></i> Coursera for Campus</div>
+  </div>
+</div>
+
+<!-- Interactive Live Career Simulator -->
+<section id="simulator" style="background:#FFFFFF;border-bottom:1px solid var(--border);padding:4.5rem 2.5rem">
+  <div style="max-width:1150px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div class="section-label">Interactive Preview</div>
+      <h2 style="font-size:2rem">Test Your Career Fit Simulator</h2>
+      <p style="color:var(--grey);max-width:550px;margin:0 auto">Select a target career profile below to preview the competency requirements, average compensation, and skill breakdown.</p>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem" id="simPills">
+      <button class="pill active" onclick="switchSim('fullstack',this)">Full Stack Developer</button>
+      <button class="pill" onclick="switchSim('data',this)">Data Scientist</button>
+      <button class="pill" onclick="switchSim('devops',this)">DevOps Engineer</button>
+      <button class="pill" onclick="switchSim('uiux',this)">UI/UX Designer</button>
+      <button class="pill" onclick="switchSim('pm',this)">Product Manager</button>
+    </div>
+
+    <!-- Simulator Card -->
+    <div class="card" style="max-width:920px;margin:0 auto;box-shadow:var(--shadow-md)">
+      <div class="card-header-bar" style="background:var(--bg-subtle)">
+        <div>
+          <h4 id="simTitle" style="font-size:1.15rem">Full Stack Developer Profile</h4>
+          <p id="simDesc">Designs and develops full lifecycle web applications from frontend UI to database storage.</p>
+        </div>
+        <span class="badge badge-green" id="simDemand"><i class="fas fa-fire"></i> High Demand</span>
+      </div>
+      <div class="card-body">
+        <div class="grid-3" style="margin-bottom:1.5rem">
+          <div class="stat-card" style="padding:1rem">
+            <div class="stat-label">Market Salary Range</div>
+            <div class="stat-value" style="font-size:1.45rem" id="simSalary">₹8–18 LPA</div>
+            <div class="stat-sub">Entry to Mid-Level</div>
+          </div>
+          <div class="stat-card" style="padding:1rem">
+            <div class="stat-label">Average Preparation</div>
+            <div class="stat-value green" style="font-size:1.45rem" id="simTime">16 Weeks</div>
+            <div class="stat-sub">Based on 10 hrs/week</div>
+          </div>
+          <div class="stat-card" style="padding:1rem">
+            <div class="stat-label">Key Competencies</div>
+            <div class="stat-value" style="font-size:1.45rem" id="simSkillCount">8 Core Skills</div>
+            <div class="stat-sub">Technical + Architecture</div>
+          </div>
+        </div>
+
+        <h5 style="font-size:0.85rem;color:var(--navy);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em">Required Competencies Breakdown</h5>
+        <div id="simBars" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;margin-bottom:1.5rem"></div>
+
+        <div style="background:var(--bg-subtle);border-radius:var(--radius-sm);padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+          <div>
+            <div style="font-weight:700;color:var(--navy);font-size:0.92rem">Ready to see where your skills stand?</div>
+            <div style="font-size:0.78rem;color:var(--grey)">Take our 20-minute diagnostic assessment to identify your exact gap.</div>
+          </div>
+          <a href="register.html" class="btn btn-primary btn-sm"><i class="fas fa-play"></i> Start Free Diagnostic</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Grid -->
+<div id="features">
+<div class="section">
+  <div class="section-label">Integrated Ecosystem</div>
+  <h2>Everything You Need for Career Preparedness</h2>
+  <p class="sub">Structured features designed to move students from uncertainty to actionable career progression.</p>
+  <div class="grid-3">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-clipboard-check"></i></div>
+      <h4>Diagnostic Assessments</h4>
+      <p>Standardized question banks covering Data Structures, Web Frameworks, SQL, and General Aptitude with live coding sandboxes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--green-subtle);color:var(--green)"><i class="fas fa-chart-pie"></i></div>
+      <h4>Skill Gap Analytics</h4>
+      <p>Dynamic radar charts and competency matrices that compare your current performance against live market benchmark profiles.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--amber-subtle);color:var(--amber)"><i class="fas fa-map-marked-alt"></i></div>
+      <h4>12-Week Learning Paths</h4>
+      <p>Milestone-driven roadmaps with weekly checklists, recommended readings, coding challenges, and portfolio projects.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--purple-subtle);color:var(--purple)"><i class="fas fa-user-friends"></i></div>
+      <h4>1-on-1 Mentor Guidance</h4>
+      <p>Schedule one-on-one video counselling sessions, resume reviews, and mock technical interviews with verified experts.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--blue-subtle);color:var(--blue)"><i class="fas fa-book-reader"></i></div>
+      <h4>Curated Course Library</h4>
+      <p>Over 30+ vetted courses from Coursera, NPTEL, Harvard edX, and freeCodeCamp matched directly to your skill deficits.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--green-subtle);color:var(--green)"><i class="fas fa-file-pdf"></i></div>
+      <h4>Official Career Reports</h4>
+      <p>Export institutional PDF audit summaries of diagnostic evaluations, competency scores, and counselor feedback for placement cells.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Process Steps -->
+<div id="how" class="how-steps">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:3rem">
+      <div class="section-label" style="text-align:center">Step-by-Step Path</div>
+      <h2 style="font-size:2.1rem">How CareerPath Guides Your Career</h2>
+    </div>
+    <div class="grid-4">
+      <div class="step">
+        <div class="step-num">Step 01</div>
+        <h4>Create Profile &amp; Set Goal</h4>
+        <p>Register with your academic background and select your aspirational target industry profile.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 02</div>
+        <h4>Take Diagnostic Tests</h4>
+        <p>Attempt timed assessments in coding, system design, databases, or quantitative aptitude.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 03</div>
+        <h4>Review Skill Gap Matrix</h4>
+        <p>View visual radar graphs highlighting exact critical weaknesses and readiness percentages.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 04</div>
+        <h4>Learn &amp; Get Mentored</h4>
+        <p>Follow your tailored 12-week roadmap and book 1-on-1 guidance sessions with mentors.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Role Personas -->
+<div id="roles">
+<div class="section">
+  <div class="section-label">Target Audiences</div>
+  <h2>Tailored Portals for Every Stakeholder</h2>
+  <p class="sub">CareerPath connects students, mentors, and placement administrators into one unified ecosystem.</p>
+  <div class="grid-3">
+    <div class="card" style="box-shadow:var(--shadow-md)">
+      <div class="card-body" style="text-align:center;padding:2.25rem 1.75rem">
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--navy-subtle);color:var(--navy);font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem"><i class="fas fa-user-graduate"></i></div>
+        <h4 style="margin-bottom:0.6rem">For Students</h4>
+        <p style="font-size:0.85rem;line-height:1.6;margin-bottom:1.5rem">Evaluate career readiness, complete diagnostic tests, simulate what-if scenarios, and bookmark courses.</p>
+        <a href="register.html" class="btn btn-primary btn-sm btn-block">Join as Student</a>
+      </div>
+    </div>
+    <div class="card" style="box-shadow:var(--shadow-md)">
+      <div class="card-body" style="text-align:center;padding:2.25rem 1.75rem">
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--green-subtle);color:var(--green);font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem"><i class="fas fa-chalkboard-teacher"></i></div>
+        <h4 style="margin-bottom:0.6rem">For Mentors</h4>
+        <p style="font-size:0.85rem;line-height:1.6;margin-bottom:1.5rem">Accept mentee requests, review student test diagnostics, log action items, and host 1-on-1 advisory sessions.</p>
+        <a href="register.html" class="btn btn-green btn-sm btn-block">Join as Mentor</a>
+      </div>
+    </div>
+    <div class="card" style="box-shadow:var(--shadow-md)">
+      <div class="card-body" style="text-align:center;padding:2.25rem 1.75rem">
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--purple-subtle);color:var(--purple);font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem"><i class="fas fa-shield-alt"></i></div>
+        <h4 style="margin-bottom:0.6rem">For Administrators</h4>
+        <p style="font-size:0.85rem;line-height:1.6;margin-bottom:1.5rem">Monitor placement readiness trends, approve mentor onboarding, manage question banks, and audit logs.</p>
+        <a href="login.html" class="btn btn-outline btn-sm btn-block">Admin Console</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Courses Preview -->
+<div id="courses" style="background:#FFFFFF;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:4.5rem 2.5rem">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="section-label">Curated Pathways</div>
+        <h2 style="font-size:2rem;margin-bottom:0.4rem">Top Recommended Courses</h2>
+        <p style="color:var(--grey);margin:0">Handpicked by educational experts to close the most common student skill gaps.</p>
+      </div>
+      <a href="register.html" class="btn btn-outline btn-sm">Explore All 30+ Courses <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="grid-4">
+      <div class="course-card">
+        <div class="course-provider">University of Helsinki</div>
+        <div class="course-title">Full Stack Open: Deep Dive Into Modern Web</div>
+        <div class="course-meta">
+          <span class="course-tag"><i class="fas fa-clock"></i> 120h</span>
+          <span class="course-tag">Intermediate</span>
+          <span class="course-tag" style="color:var(--green);font-weight:700">Free</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--grey);margin-bottom:1rem">React, Redux, Node.js, REST APIs, GraphQL &amp; TypeScript.</div>
+        <a href="register.html" class="btn btn-primary btn-sm btn-block mt-auto">Enroll Now</a>
+      </div>
+
+      <div class="course-card">
+        <div class="course-provider">Princeton University</div>
+        <div class="course-title">Algorithms, Part I &amp; II (Java Implementation)</div>
+        <div class="course-meta">
+          <span class="course-tag"><i class="fas fa-clock"></i> 45h</span>
+          <span class="course-tag">Advanced</span>
+          <span class="course-tag" style="color:var(--green);font-weight:700">Free Audit</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--grey);margin-bottom:1rem">Fundamental data structures, sorting, priority queues, and graph algorithms.</div>
+        <a href="register.html" class="btn btn-primary btn-sm btn-block mt-auto">Enroll Now</a>
+      </div>
+
+      <div class="course-card">
+        <div class="course-provider">IIT Kharagpur / NPTEL</div>
+        <div class="course-title">Database Management Systems (DBMS)</div>
+        <div class="course-meta">
+          <span class="course-tag"><i class="fas fa-clock"></i> 30h</span>
+          <span class="course-tag">Intermediate</span>
+          <span class="course-tag" style="color:var(--green);font-weight:700">Free</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--grey);margin-bottom:1rem">Relational algebra, SQL, query optimization, indexing, and ACID properties.</div>
+        <a href="register.html" class="btn btn-primary btn-sm btn-block mt-auto">Enroll Now</a>
+      </div>
+
+      <div class="course-card">
+        <div class="course-provider">Google / Coursera</div>
+        <div class="course-title">Google UX Design Professional Certificate</div>
+        <div class="course-meta">
+          <span class="course-tag"><i class="fas fa-clock"></i> 180h</span>
+          <span class="course-tag">Beginner</span>
+          <span class="course-tag">Certificate</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--grey);margin-bottom:1rem">Foundations of UX research, wireframing, Figma prototyping, and usability tests.</div>
+        <a href="register.html" class="btn btn-primary btn-sm btn-block mt-auto">Enroll Now</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA Band -->
+<div class="cta-band">
+  <div style="max-width:680px;margin:0 auto">
+    <h2>Take the First Step in Your Career Journey</h2>
+    <p>Join thousands of university students discovering their professional strengths, mastering high-demand skills, and gaining clarity with personalized mentorship.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="register.html" class="btn btn-lg" style="background:#FFFFFF;color:var(--navy);font-weight:700"><i class="fas fa-rocket"></i> Get Started Free</a>
+      <a href="login.html" class="btn btn-lg btn-outline" style="border-color:rgba(255,255,255,0.4);color:#FFFFFF"><i class="fas fa-sign-in-alt"></i> Sign In to Portal</a>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand"><i class="fas fa-route" style="color:var(--green)"></i> CareerPath</div>
+      <p style="font-size:0.82rem;color:var(--grey);line-height:1.6">AI-Ready Career Counselling and Skill Gap Analysis Web Portal. Developed in strict accordance with Smart India Hackathon problem statements SIH-1628 &amp; SIH-1666.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Platform</h5>
+      <ul>
+        <li><a href="register.html">Student Diagnostic</a></li>
+        <li><a href="#features">Platform Features</a></li>
+        <li><a href="#simulator">Career Simulator</a></li>
+        <li><a href="#courses">Curated Courses</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Portals</h5>
+      <ul>
+        <li><a href="login.html">Student Dashboard</a></li>
+        <li><a href="login.html">Mentor Workspace</a></li>
+        <li><a href="login.html">Administrator Console</a></li>
+        <li><a href="register.html">Create New Account</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Support &amp; Trust</h5>
+      <ul>
+        <li><a href="javascript:void(0)" onclick="alert('Helpdesk: 1800-120-CAREER (Toll Free)')">Helpdesk Support</a></li>
+        <li><a href="javascript:void(0)" onclick="alert('Compliance: SIH-1628 & SIH-1666')">SIH Problem Statements</a></li>
+        <li><a href="javascript:void(0)" onclick="alert('Academic Privacy: Data is stored securely and never shared with commercial advertisers.')">Privacy Commitment</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2026 CareerPath Academic Portal. Open-source educational initiative for university career counselling.
+  </div>
+</footer>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+// Simulator Profiles Data
+const simData = {
+  fullstack: {
+    title: 'Full Stack Developer Profile',
+    desc: 'Designs and develops full lifecycle web applications from frontend UI to database storage.',
+    demand: 'High Demand',
+    demandClass: 'badge-green',
+    salary: '₹8–18 LPA',
+    time: '16 Weeks',
+    skills: [
+      { name: 'JavaScript & ES6+', req: 90 },
+      { name: 'React / Component Architecture', req: 85 },
+      { name: 'Node.js & Express REST APIs', req: 80 },
+      { name: 'Database (SQL & PostgreSQL)', req: 75 },
+      { name: 'Data Structures & Algorithms', req: 70 },
+      { name: 'Git & Deployment (Docker/Cloud)', req: 65 }
+    ]
+  },
+  data: {
+    title: 'Data Scientist Profile',
+    desc: 'Extracts strategic insights from complex datasets using statistical modeling and machine learning algorithms.',
+    demand: 'Very High Demand',
+    demandClass: 'badge-green',
+    salary: '₹10–22 LPA',
+    time: '20 Weeks',
+    skills: [
+      { name: 'Python (Pandas, NumPy, Scikit)', req: 90 },
+      { name: 'Probability & Applied Statistics', req: 85 },
+      { name: 'Machine Learning Algorithms', req: 80 },
+      { name: 'SQL Query Optimization', req: 75 },
+      { name: 'Data Visualization & Storytelling', req: 70 },
+      { name: 'Deep Learning (TensorFlow/PyTorch)', req: 65 }
+    ]
+  },
+  devops: {
+    title: 'DevOps & Cloud Engineer Profile',
+    desc: 'Automates deployment pipelines, ensures infrastructure reliability, and manages cloud architectures.',
+    demand: 'Critical Demand',
+    demandClass: 'badge-purple',
+    salary: '₹9–20 LPA',
+    time: '18 Weeks',
+    skills: [
+      { name: 'Linux Shell & System Administration', req: 88 },
+      { name: 'Docker & Containerization', req: 85 },
+      { name: 'Kubernetes Orchestration', req: 78 },
+      { name: 'CI/CD Pipelines (GitHub Actions)', req: 80 },
+      { name: 'Cloud Infrastructure (AWS/Azure)', req: 82 },
+      { name: 'Infrastructure as Code (Terraform)', req: 70 }
+    ]
+  },
+  uiux: {
+    title: 'UI/UX Product Designer Profile',
+    desc: 'Architects intuitive user journeys, interactive wireframes, and design systems for web and mobile products.',
+    demand: 'Steady Demand',
+    demandClass: 'badge-amber',
+    salary: '₹6–15 LPA',
+    time: '14 Weeks',
+    skills: [
+      { name: 'Figma & Design Systems', req: 92 },
+      { name: 'User Research & Personas', req: 85 },
+      { name: 'Wireframing & Prototyping', req: 88 },
+      { name: 'Information Architecture', req: 80 },
+      { name: 'Usability Testing & Iteration', req: 75 },
+      { name: 'Visual Hierarchy & Typography', req: 82 }
+    ]
+  },
+  pm: {
+    title: 'Associate Product Manager Profile',
+    desc: 'Bridges business strategy, customer needs, and engineering execution to deliver market-winning software.',
+    demand: 'High Demand',
+    demandClass: 'badge-green',
+    salary: '₹10–22 LPA',
+    time: '16 Weeks',
+    skills: [
+      { name: 'Product Strategy & Vision', req: 85 },
+      { name: 'Agile & Scrum Methodologies', req: 82 },
+      { name: 'Data Analysis & Metrics (KPIs)', req: 78 },
+      { name: 'User Journey Mapping', req: 80 },
+      { name: 'Stakeholder Communication', req: 90 },
+      { name: 'Market Competitor Analysis', req: 75 }
+    ]
+  }
+};
+
+function switchSim(key, btn) {
+  document.querySelectorAll('#simPills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = simData[key];
+  if (!d) return;
+
+  document.getElementById('simTitle').textContent = d.title;
+  document.getElementById('simDesc').textContent = d.desc;
+  document.getElementById('simSalary').textContent = d.salary;
+  document.getElementById('simTime').textContent = d.time;
+  document.getElementById('simDemand').innerHTML = `<i class="fas fa-fire"></i> ${d.demand}`;
+  document.getElementById('simDemand').className = `badge ${d.demandClass}`;
+  document.getElementById('simSkillCount').textContent = `${d.skills.length} Core Skills`;
+
+  const barsContainer = document.getElementById('simBars');
+  barsContainer.innerHTML = d.skills.map(s => `
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;font-size:0.82rem">
+        <span style="font-weight:600;color:var(--navy)">${s.name}</span>
+        <span style="font-weight:700;color:var(--green)">${s.req}% Target</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.req}%"></div></div>
+    </div>
+  `).join('');
+}
+
+// Initial render
+switchSim('fullstack', document.querySelector('#simPills .pill'));
+</script>
+</body>
+</html>

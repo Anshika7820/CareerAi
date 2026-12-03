@@ -1,0 +1,44 @@
+@model List<Assessment>
+@{ ViewData["Title"] = "Manage Assessments"; ViewData["BodyClass"] = "admin-layout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-up">
+    <div>
+        <h4>Assessments</h4>
+        <p class="text-secondary-custom mb-0">Manage skill tests and quizzes.</p>
+    </div>
+    <a href="/Admin/CreateAssessment" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Add Assessment</a>
+</div>
+
+<div class="card animate-fade-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Title</th><th>Career Role</th><th>Questions</th><th>Duration</th><th>Difficulty</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td class="fw-600">@a.Title</td>
+                            <td><span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light)">@(a.CareerRole?.Title ?? "General")</span></td>
+                            <td><span class="badge bg-dark border border-secondary">@a.Questions.Count Qs</span></td>
+                            <td>@a.DurationMinutes mins</td>
+                            <td><span class="badge bg-secondary">@a.Difficulty</span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/Admin/ManageQuestions/@a.Id" class="btn btn-sm btn-outline-info" title="Manage Questions">
+                                        <i class="fas fa-list-check me-1"></i>Questions
+                                    </a>
+                                    <a href="/Assessment/Take/@a.Id" class="btn btn-sm btn-outline-light" target="_blank" title="Preview Student Experience">
+                                        <i class="fas fa-play"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

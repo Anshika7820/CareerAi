@@ -1,0 +1,140 @@
+@model AssessmentResultViewModel
+@{ 
+    ViewData["Title"] = "Diagnostic Evaluation Report"; 
+    int score = Model.Attempt.Score ?? 0;
+    string scoreColor = score >= 75 ? "#10B981" : score >= 50 ? "#F59E0B" : "#EF4444";
+    int strokeOffset = 377 - (int)(377 * (score / 100.0));
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 animate-fade-up">
+        <!-- ── Result Summary Card ── -->
+        <div class="matrix-card-hover p-4 text-center mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge" style="background: rgba(108,99,255,0.2); color: var(--primary-light);">
+                    Official Competency Record
+                </span>
+                <span class="text-secondary-custom small">
+                    Completed @Model.Attempt.CompletedAt?.ToString("dd MMM yyyy, HH:mm") UTC
+                </span>
+            </div>
+
+            <h4 class="fw-700 mb-1">@Model.Assessment.Title</h4>
+            <p class="text-secondary-custom small mb-4">Domain: @Model.Assessment.Category &bull; Difficulty: @Model.Assessment.Difficulty</p>
+
+            <!-- Radial Meter -->
+            <div class="radial-meter-container mb-3">
+                <svg width="140" height="140">
+                    <circle class="radial-bg-circle" cx="70" cy="70" r="60"></circle>
+                    <circle class="radial-progress-circle" cx="70" cy="70" r="60"
+                            style="stroke: @scoreColor; stroke-dashoffset: @strokeOffset;"></circle>
+                </svg>
+                <div class="radial-meter-text">
+                    <div class="radial-meter-score" style="color: @scoreColor">@score%</div>
+                    <div class="radial-meter-label">Accuracy</div>
+                </div>
+            </div>
+
+            <h5 class="fw-700 mb-2" style="color: @scoreColor;">
+                @(score >= 80 ? "Benchmark Proficiency Achieved" : (score >= 60 ? "Foundational Competency Demonstrated" : "Diagnostic Deficits Identified"))
+            </h5>
+            <p class="text-secondary-custom small mx-auto mb-4" style="max-width: 580px;">
+                @(score >= 75
+                    ? "Your responses demonstrate solid conceptual grounding. Your competency profile has been updated to reflect elevated readiness across evaluated topics."
+                    : "The diagnostic identified specific bottlenecks in prerequisite understanding. Targeted roadmap modules have been queued to bridge these gaps.")
+            </p>
+
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="/Student/SkillGap" class="btn btn-primary px-4">
+                    <i class="fas fa-sliders me-2"></i>View Updated Skill Gap
+                </a>
+                <a href="/Student/LearningPath" class="btn btn-outline-light px-4">
+                    <i class="fas fa-route me-2"></i>Personalized Roadmap
+                </a>
+            </div>
+        </div>
+
+        <!-- ── Strengths vs Areas for Improvement ── -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="matrix-card-hover p-4 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="fas fa-circle-check text-success"></i>
+                        <h6 class="fw-700 mb-0">Verified Strengths</h6>
+                    </div>
+                    @if (Model.Strengths.Any())
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var s in Model.Strengths)
+                            {
+                                <li class="p-2 mb-2 rounded d-flex align-items-center gap-2" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2);">
+                                    <i class="fas fa-check text-success small"></i>
+                                    <span class="small fw-600">@s</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-secondary-custom small mb-0">Retake the assessment after reviewing study materials to establish strengths.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="matrix-card-hover p-4 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="fas fa-triangle-exclamation text-warning"></i>
+                        <h6 class="fw-700 mb-0">Priority Focus Areas</h6>
+                    </div>
+                    @if (Model.WeakAreas.Any())
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var w in Model.WeakAreas)
+                            {
+                                <li class="p-2 mb-2 rounded d-flex align-items-center gap-2" style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2);">
+                                    <i class="fas fa-arrow-up text-warning small"></i>
+                                    <span class="small fw-600">@w</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-secondary-custom small mb-0">No significant weaknesses flagged in this diagnostic iteration.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Question Audit Breakdown ── -->
+        <div class="matrix-card-hover p-4">
+            <h6 class="fw-700 mb-3"><i class="fas fa-list-check me-2 text-primary"></i>Diagnostic Response Audit</h6>
+            <div class="d-flex flex-column gap-3">
+                @for (int i = 0; i < Model.QuestionResults.Count; i++)
+                {
+                    var qr = Model.QuestionResults[i];
+                    string borderStyle = qr.IsCorrect 
+                        ? "border-left: 3px solid #10B981;" 
+                        : "border-left: 3px solid #EF4444;";
+
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); @borderStyle">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-600 small">Question @(i + 1): @qr.Question.QuestionText</span>
+                            <span class="badge" style="background: @(qr.IsCorrect ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)"); color: @(qr.IsCorrect ? "#34D399" : "#FCA5A5")">
+                                @(qr.IsCorrect ? "Correct" : "Incorrect")
+                            </span>
+                        </div>
+                        <div class="small text-secondary-custom mt-2">
+                            <span>Your Selection: <strong>@(qr.SelectedOption?.OptionText ?? "No Option Selected")</strong></span>
+                            @if (!qr.IsCorrect && qr.CorrectOption != null)
+                            {
+                                <span class="ms-3 text-success">Correct Answer: <strong>@qr.CorrectOption.OptionText</strong></span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

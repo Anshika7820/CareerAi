@@ -1,0 +1,48 @@
+@model List<CareerRole>
+@{ ViewData["Title"] = "Manage Career Roles"; ViewData["BodyClass"] = "admin-layout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-up">
+    <div>
+        <h4>Career Roles</h4>
+        <p class="text-secondary-custom mb-0">Manage career paths available in the system.</p>
+    </div>
+    <a href="/Admin/CreateCareer" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Add Career</a>
+</div>
+
+<div class="card animate-fade-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Title</th><th>Demand</th><th>Skills Required</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-600">
+                                <i class="fas @c.Icon me-2" style="color:var(--primary-light)"></i>@c.Title
+                            </td>
+                            <td><span class="badge badge-ready">@c.DemandLevel</span></td>
+                            <td>@c.SkillRequirements.Count skills</td>
+                            <td>
+                                @if(c.IsActive) { <span class="badge badge-ready">Active</span> }
+                                else { <span class="badge badge-critical">Inactive</span> }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/Admin/EditCareer/@c.Id" class="btn btn-sm btn-outline-light" title="Edit Career"><i class="fas fa-edit"></i></a>
+                                    <form asp-action="DeleteCareer" method="post" onsubmit="return confirm('Delete career role: @c.Title?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Career"><i class="fas fa-trash-alt"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

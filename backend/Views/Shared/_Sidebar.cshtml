@@ -1,0 +1,72 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<CareerAI.Models.ApplicationUser> UserManager
+@inject CareerAI.Services.NotificationService NotifService
+
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var unread = user != null ? await NotifService.GetUnreadAsync(user.Id) : new List<CareerAI.Models.Notification>();
+    string role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Counsellor") ? "Counsellor" : User.IsInRole("Mentor") ? "Mentor" : "Student";
+    string dashboardUrl = role == "Admin" ? "/Admin" : role == "Counsellor" ? "/Counsellor" : role == "Mentor" ? "/Mentor" : "/Student";
+}
+
+<!-- Sidebar -->
+<nav class="sidebar d-flex flex-column" id="appSidebar">
+    <div class="sidebar-brand">
+        <a href="@dashboardUrl" class="text-decoration-none">
+            <div class="navbar-brand fs-5" style="color: var(--primary); font-weight: 700;">
+                <i class="fas fa-graduation-cap me-2" style="color:var(--secondary)"></i>CareerPath
+            </div>
+        </a>
+        <div class="mt-2 d-flex align-items-center gap-2">
+            <div class="mentor-avatar" style="width:36px;height:36px;font-size:0.9rem">
+                @(user?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+            </div>
+            <div>
+                <div class="fw-600 text-truncate" style="max-width:160px;font-size:0.9rem">@user?.FullName</div>
+                <span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light);font-size:0.7rem">@role</span>
+            </div>
+        </div>
+    </div>
+
+    <ul class="sidebar-nav nav flex-column flex-grow-1 py-2">
+        @if (role == "Student")
+        {
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/Student"><i class="fas fa-gauge-high"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")" href="/Student/Profile"><i class="fas fa-user-circle"></i> My Profile</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "CareerGoal" ? "active" : "")" href="/Student/CareerGoal"><i class="fas fa-bullseye"></i> Career Goal</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Assessment" ? "active" : "")" href="/Assessment"><i class="fas fa-clipboard-list"></i> Assessments</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "SkillGap" ? "active" : "")" href="/Student/SkillGap"><i class="fas fa-chart-radar"></i> Skill Gap & Simulator</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "LearningPath" ? "active" : "")" href="/Student/LearningPath"><i class="fas fa-road"></i> Learning Path</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Resources" ? "active" : "")" href="/Student/Resources"><i class="fas fa-book-open"></i> Resources</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Mentorship" ? "active" : "")" href="/Mentorship/Browse"><i class="fas fa-people-arrows"></i> Find Mentor</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "CareerPlan" ? "active" : "")" href="/Student/CareerPlan"><i class="fas fa-calendar-check"></i> 30-60-90 Plan</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "JobAnalyzer" ? "active" : "")" href="/Student/JobAnalyzer"><i class="fas fa-file-magnifying-glass"></i> Job Matcher</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MockInterview" ? "active" : "")" href="/Student/MockInterview"><i class="fas fa-microphone"></i> Mock Interview</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Mentorship/MyRequests"><i class="fas fa-handshake"></i> My Requests</a></li>
+        }
+        else if (role == "Counsellor")
+        {
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Counsellor" ? "active" : "")" href="/Counsellor"><i class="fas fa-user-doctor"></i> Guidance Center</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Assessment"><i class="fas fa-clipboard-list"></i> Question Bank</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Mentorship/Browse"><i class="fas fa-people-arrows"></i> Mentors</a></li>
+        }
+        else if (role == "Mentor")
+        {
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/Mentor"><i class="fas fa-gauge-high"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")" href="/Mentor/Profile"><i class="fas fa-user-circle"></i> My Profile</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Counsellor"><i class="fas fa-user-graduate"></i> Student Cohort</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Mentor"><i class="fas fa-inbox"></i> Requests</a></li>
+        }
+        else if (role == "Admin")
+        {
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/Admin"><i class="fas fa-gauge-high"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Counsellor"><i class="fas fa-user-doctor"></i> Counsellor Portal</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")" href="/Admin/Users"><i class="fas fa-users"></i> Users</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Careers" ? "active" : "")" href="/Admin/Careers"><i class="fas fa-briefcase"></i> Career Roles</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Skills" ? "active" : "")" href="/Admin/Skills"><i class="fas fa-star"></i> Skills</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Assessments" ? "active" : "")" href="/Admin/Assessments"><i class="fas fa-clipboard-list"></i> Assessments</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Resources" ? "active" : "")" href="/Admin/Resources"><i class="fas fa-book-open"></i> Resources</a></li>
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "PendingMentors" ? "active" : "")" href="/Admin/PendingMentors"><i class="fas fa-user-check"></i> Approve Mentors</a></li>
+        }
+    </ul>
+</nav>

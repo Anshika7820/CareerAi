@@ -1,0 +1,133 @@
+@model MentorDashboardViewModel
+@{ ViewData["Title"] = "Mentor Dashboard"; }
+
+<div class="mb-4 animate-fade-up">
+    <h3>Welcome back, @Model.User.FullName 👋</h3>
+    <p class="text-secondary-custom">Manage your mentorship requests and sessions.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-4 col-md-6 animate-fade-up">
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-handshake"></i></div>
+            <div>
+                <div class="stat-value text-gradient">@Model.PendingRequests.Count</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 animate-fade-up" style="animation-delay:.1s">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-value" style="color:#34D399">@Model.TotalStudents</div>
+                <div class="stat-label">Active Mentees</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="fas fa-star"></i></div>
+            <div>
+                <div class="stat-value" style="color:#FCD34D">@Model.MentorProfile?.Rating.ToString("0.0")</div>
+                <div class="stat-label">Your Rating</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card animate-fade-up" style="animation-delay:.3s">
+            <div class="card-header"><i class="fas fa-inbox me-2"></i>Pending Requests</div>
+            <div class="card-body p-0">
+                @if (Model.PendingRequests.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Goal</th>
+                                    <th>Message</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var req in Model.PendingRequests)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-600">@req.StudentProfile.User?.FullName</div>
+                                            <div class="small text-secondary-custom">@req.StudentProfile.University</div>
+                                        </td>
+                                        <td><span class="badge badge-ready">@req.StudentProfile.TargetCareerRole?.Title</span></td>
+                                        <td><small class="text-secondary-custom">@(req.Message?.Length > 30 ? req.Message[..30]+"..." : req.Message)</small></td>
+                                        <td><small class="text-muted-custom">@req.RequestedAt.ToString("MMM dd")</small></td>
+                                        <td>
+                                            <form asp-action="RespondToRequest" method="post" class="d-inline-flex gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="requestId" value="@req.Id" />
+                                                <button type="submit" name="status" value="Approved" class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i></button>
+                                                <button type="submit" name="status" value="Rejected" class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle fs-1 mb-3" style="color:#34D399"></i>
+                        <p class="text-secondary-custom mb-0">You're all caught up! No pending requests.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card animate-fade-up" style="animation-delay:.4s">
+            <div class="card-header"><i class="fas fa-user-check me-2"></i>Profile Status</div>
+            <div class="card-body">
+                @if (Model.MentorProfile?.IsApproved == true)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3 p-3" style="background:rgba(16,185,129,0.15);border-radius:var(--radius-sm);border:1px solid rgba(16,185,129,0.3)">
+                        <i class="fas fa-check-circle fs-3" style="color:#10B981"></i>
+                        <div>
+                            <div class="fw-700" style="color:#34D399">Verified Mentor</div>
+                            <div class="small text-secondary-custom">Your profile is visible to students.</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3 p-3" style="background:rgba(245,158,11,0.15);border-radius:var(--radius-sm);border:1px solid rgba(245,158,11,0.3)">
+                        <i class="fas fa-clock fs-3" style="color:#F59E0B"></i>
+                        <div>
+                            <div class="fw-700" style="color:#FCD34D">Pending Verification</div>
+                            <div class="small text-secondary-custom">An admin will review your profile soon.</div>
+                        </div>
+                    </div>
+                }
+                
+                <h6 class="fw-600">Your Expertise</h6>
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                    @if (!string.IsNullOrEmpty(Model.MentorProfile?.Expertise))
+                    {
+                        foreach (var skill in Model.MentorProfile.Expertise.Split(','))
+                        {
+                            <span class="tip-chip">@skill.Trim()</span>
+                        }
+                    }
+                </div>
+                
+                <a href="/Mentor/Profile" class="btn btn-outline-light btn-sm w-100">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>

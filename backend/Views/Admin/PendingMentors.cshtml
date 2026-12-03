@@ -1,0 +1,65 @@
+@model List<MentorProfile>
+@{ ViewData["Title"] = "Approve Mentors"; ViewData["BodyClass"] = "admin-layout"; }
+
+<div class="mb-4 animate-fade-up">
+    <h4>Pending Mentor Approvals</h4>
+    <p class="text-secondary-custom">Review and approve new mentor registrations.</p>
+</div>
+
+<div class="card animate-fade-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Mentor</th><th>Job Title & Company</th><th>Experience</th><th>Expertise</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @if(Model.Any())
+                    {
+                        foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-600">@m.User?.FullName</div>
+                                    <div class="small text-secondary-custom">@m.User?.Email</div>
+                                </td>
+                                <td>
+                                    <div class="fw-600">@m.JobTitle</div>
+                                    <div class="small text-muted-custom">@m.Company</div>
+                                </td>
+                                <td>@m.YearsOfExperience yrs</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if(!string.IsNullOrEmpty(m.Expertise))
+                                        {
+                                            foreach(var skill in m.Expertise.Split(',').Take(2))
+                                            {
+                                                <span class="badge" style="background:rgba(59,130,246,0.2);color:#93C5FD">@skill.Trim()</span>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <form asp-action="ApproveMentor" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Approve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fas fa-check-circle fs-1 mb-3" style="color:#34D399"></i>
+                                <h6 class="text-secondary-custom">No pending approvals.</h6>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

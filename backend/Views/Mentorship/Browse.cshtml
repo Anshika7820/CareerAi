@@ -1,0 +1,149 @@
+@model MentorSearchViewModel
+@{ ViewData["Title"] = "Find a Mentor"; }
+
+<div class="mb-4 animate-fade-up">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h4 class="fw-800 mb-1"><i class="fas fa-people-arrows text-gradient me-2"></i>Find an Industry Mentor</h4>
+            <p class="text-secondary-custom mb-0">Connect 1-on-1 with verified tech leaders and software engineers for 1:1 roadmap guidance, mock interviews, and career counselling.</p>
+        </div>
+        <a href="/Mentorship/MyRequests" class="btn btn-outline-light btn-sm">
+            <i class="fas fa-handshake me-1"></i>My Mentorship Requests
+        </a>
+    </div>
+</div>
+
+<!-- Search & Skill Filters -->
+<div class="glass-panel p-3 mb-4 animate-fade-up">
+    <form method="get" asp-action="Browse" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary border-opacity-25 text-muted-custom"><i class="fas fa-search"></i></span>
+                <input type="text" name="query" value="@Model.SearchQuery" class="form-control" placeholder="Search by name, company (e.g. TCS, Microsoft)..." />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="skill" class="form-select">
+                <option value="">-- Filter by Expertise --</option>
+                @foreach (var s in Model.AvailableSkills)
+                {
+                    <option value="@s" selected="@(Model.SearchSkill == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/Mentorship/Browse" class="btn btn-outline-light">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Mentors Grid -->
+<div class="row g-4">
+    @if (Model.Mentors == null || !Model.Mentors.Any())
+    {
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-user-tie fs-1 text-muted-custom mb-3"></i>
+            <h5 class="text-muted-custom">No mentors found</h5>
+            <p class="text-secondary-custom small">Try broadening your search or resetting skill filters.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model.Mentors)
+        {
+            var mentor = item.Mentor;
+            var user = item.User;
+            <div class="col-lg-4 col-md-6 animate-fade-up">
+                <div class="mentor-card h-100 d-flex flex-column">
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="mentor-avatar">
+                            @(user?.FullName?.Substring(0, 1).ToUpper() ?? "M")
+                        </div>
+                        <div>
+                            <h6 class="fw-700 mb-0">@user?.FullName</h6>
+                            <p class="text-secondary-custom small mb-1">@mentor.JobTitle @(!string.IsNullOrEmpty(mentor.Company) ? "at " + mentor.Company : "")</p>
+                            <div class="d-flex gap-2 text-warning" style="font-size:0.8rem">
+                                <span><i class="fas fa-star"></i> @mentor.Rating.ToString("0.0")</span>
+                                <span class="text-muted-custom">(@mentor.TotalSessions sessions)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="small text-secondary-custom mb-3 flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">
+                        @(mentor.Bio ?? "Experienced software professional dedicated to empowering students through personalized technical coaching and career mentorship.")
+                    </p>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex flex-wrap gap-1">
+                            @if (!string.IsNullOrEmpty(mentor.Expertise))
+                            {
+                                foreach (var skill in mentor.Expertise.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(4))
+                                {
+                                    <span class="tip-chip" style="font-size:0.7rem;padding:0.2rem 0.5rem">@skill.Trim()</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-auto border-top border-glass pt-3">
+                        <span class="small text-muted-custom"><i class="fas fa-briefcase me-1"></i>@mentor.YearsOfExperience yrs exp</span>
+                        @if (item.HasPendingRequest)
+                        {
+                            <span class="badge bg-warning bg-opacity-25 text-warning"><i class="fas fa-clock me-1"></i>Request Pending</span>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openRequestModal(@mentor.Id, '@user?.FullName')">
+                                <i class="fas fa-paper-plane me-1"></i>Request Mentorship
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Request Mentorship Modal -->
+<div class="modal fade" id="requestModal" tabindex="-1" style="background:rgba(0,0,0,0.8);backdrop-filter:blur(5px)">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background:var(--bg-card);border:1px solid var(--border-glass)">
+            <form asp-action="SendRequest" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="mentorId" id="modalMentorId" />
+                <div class="modal-header border-glass">
+                    <h5 class="modal-title"><i class="fas fa-handshake text-gradient me-2"></i>Request Mentorship</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-secondary-custom small mb-3">You are requesting 1:1 mentorship from <strong id="modalMentorName" class="text-white"></strong>.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary-custom">Areas you'd like help with</label>
+                        <input type="text" name="areasOfHelp" class="form-control" placeholder="e.g. ASP.NET Core, System Design, Mock Interview prep" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary-custom">Message to Mentor</label>
+                        <textarea name="message" class="form-control" rows="3" placeholder="Introduce yourself, mention your target career role, and what specific guidance you are looking for..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-glass">
+                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane me-1"></i>Send Mentorship Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openRequestModal(id, name) {
+        document.getElementById('modalMentorId').value = id;
+        document.getElementById('modalMentorName').innerText = name;
+        new bootstrap.Modal(document.getElementById('requestModal')).show();
+    }
+</script>
+}

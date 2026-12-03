@@ -1,0 +1,131 @@
+@model StudentProfile
+@{ 
+    ViewData["Title"] = "Student Guidance Profile"; 
+    int readiness = ViewBag.Readiness ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-up">
+    <div>
+        <a href="/Counsellor" class="text-secondary-custom small mb-1 d-inline-block">
+            <i class="fas fa-arrow-left me-1"></i>Back to Counsellor Dashboard
+        </a>
+        <h4 class="mb-0">Counselling & Diagnostic Dossier: <span class="text-gradient">@Model.User.FullName</span></h4>
+        <p class="text-secondary-custom small mb-0 mt-1">@Model.University &bull; @Model.Degree @Model.Branch (Graduating @Model.GraduationYear)</p>
+    </div>
+    <div>
+        <span class="badge p-2 px-3" style="background: rgba(108,99,255,0.2); color: var(--primary-light); font-size: 0.85rem;">
+            Readiness: @readiness%
+        </span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ── Left Column: Student Diagnostics ── -->
+    <div class="col-lg-8 animate-fade-up">
+        <!-- Goal & Readiness -->
+        <div class="matrix-card-hover p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-bullseye me-2"></i>Target Career & Goal Status</span>
+                <span class="badge @(Model.IsAtRisk ? "badge-critical" : "badge-ready")">
+                    @(Model.IsAtRisk ? $"Flagged: {Model.RiskCategory}" : "On Track")
+                </span>
+            </div>
+            <h5>@(Model.TargetCareerRole?.Title ?? "Career Goal Undefined")</h5>
+            <p class="text-secondary-custom small mb-3">
+                @(Model.TargetCareerRole?.Description ?? "Student has not yet formalized their target industry track. Early career counselling is recommended.")
+            </p>
+            <div class="progress" style="height: 8px; background: rgba(255,255,255,0.08);">
+                <div class="progress-bar" style="width: @readiness%; background: var(--primary);"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-muted-custom mt-2">
+                <span>0%</span>
+                <span>Current Readiness: @readiness%</span>
+                <span>100% (Job Ready)</span>
+            </div>
+        </div>
+
+        <!-- Competency Matrix -->
+        <div class="matrix-card-hover p-4 mb-4">
+            <h6 class="fw-700 mb-3"><i class="fas fa-layer-group me-2 text-primary"></i>Verified Skill Scores & Gaps</h6>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="font-size: 0.8rem; color: var(--text-muted);">
+                            <th>Skill</th>
+                            <th>Current Level</th>
+                            <th>Required Benchmark</th>
+                            <th>Deficit</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var gap in Model.SkillGaps)
+                        {
+                            <tr style="font-size: 0.88rem;">
+                                <td class="fw-600">@gap.Skill.Name</td>
+                                <td>@gap.CurrentLevel%</td>
+                                <td>@gap.RequiredLevel%</td>
+                                <td><span class="text-danger">-@gap.GapSize%</span></td>
+                                <td><span class="badge @(gap.GapCategory == "Critical" ? "badge-critical" : "badge-moderate")">@gap.GapCategory</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Assessment Attempts History -->
+        <div class="matrix-card-hover p-4">
+            <h6 class="fw-700 mb-3"><i class="fas fa-history me-2 text-primary"></i>Assessment Attempt History</h6>
+            @if (Model.AssessmentAttempts.Any())
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var att in Model.AssessmentAttempts.OrderByDescending(a => a.StartedAt))
+                    {
+                        <div class="p-3 rounded d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div>
+                                <div class="fw-600 small">@att.Assessment.Title</div>
+                                <div class="text-muted-custom" style="font-size: 0.72rem;">@att.StartedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                            </div>
+                            <span class="fw-700 @(att.Score >= 75 ? "text-success" : att.Score >= 50 ? "text-warning" : "text-danger")">
+                                @(att.Score?.ToString() ?? "0")%
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary-custom small mb-0">No diagnostic attempts recorded by student yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- ── Right Column: Counsellor Actions & Guidance Form ── -->
+    <div class="col-lg-4 animate-fade-up" style="animation-delay: 0.15s;">
+        <div class="matrix-card-hover p-4 mb-4">
+            <h6 class="fw-700 mb-3"><i class="fas fa-pen-to-square me-2 text-primary"></i>Record Guidance Intervention</h6>
+            <form asp-action="AddGuidanceNote" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="studentProfileId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label small text-secondary-custom">Counsellor Recommendation / Action Note</label>
+                    <textarea name="note" class="form-control" rows="5" placeholder="Enter personalized academic advice, recommended focus areas, or re-assessment targets..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-paper-plane me-2"></i>Send Note to Student
+                </button>
+            </form>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.RiskNotes))
+        {
+            <div class="matrix-card-hover p-4" style="border-left: 3px solid var(--warning);">
+                <h6 class="fw-700 text-warning mb-2"><i class="fas fa-triangle-exclamation me-2"></i>Current Guidance Flag</h6>
+                <p class="text-secondary-custom small mb-0" style="white-space: pre-wrap;">@Model.RiskNotes</p>
+            </div>
+        }
+    </div>
+</div>

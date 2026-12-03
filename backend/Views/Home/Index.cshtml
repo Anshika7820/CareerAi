@@ -1,0 +1,208 @@
+@{
+    ViewData["Title"] = "Home";
+    var careers = ViewBag.Careers as List<CareerRole> ?? new List<CareerRole>();
+}
+
+<!-- ═══════════════ HERO SECTION ═══════════════ -->
+<section class="hero-section">
+    <div class="container position-relative" style="z-index:2">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-7 py-5">
+                <div class="mb-3 animate-fade-up">
+                    <span class="badge px-3 py-2" style="background: rgba(108,99,255,0.15); color: var(--primary-light); border: 1px solid rgba(108,99,255,0.3); border-radius: 30px; font-size: 0.85rem; font-weight: 600;">
+                        CareerAI — Intelligent Career Guidance & Skill Analytics
+                    </span>
+                </div>
+                <h1 class="hero-title animate-fade-up" style="animation-delay:.1s">
+                    Know Where You Stand.<br/>
+                    <span class="gradient-text">Know Where You're Going.</span>
+                </h1>
+                <p class="lead mb-4 animate-fade-up" style="animation-delay:.2s;color:var(--text-secondary);max-width:540px">
+                    Assess your skills, identify career gaps, and follow a personalized learning path designed around your target career.
+                </p>
+                <div class="d-flex flex-wrap gap-3 animate-fade-up" style="animation-delay:.3s">
+                    <a href="/Account/Register" class="btn btn-primary btn-lg">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="#careers" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-compass me-2"></i>Explore Careers
+                    </a>
+                </div>
+                <div class="d-flex gap-4 mt-4 animate-fade-up" style="animation-delay:.4s">
+                    <div><span class="fw-800 fs-4 text-gradient">8+</span><br/><small class="text-muted-custom">Career Paths</small></div>
+                    <div><span class="fw-800 fs-4 text-gradient">22+</span><br/><small class="text-muted-custom">Skills Tracked</small></div>
+                    <div><span class="fw-800 fs-4 text-gradient">100%</span><br/><small class="text-muted-custom">Free Platform</small></div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="glass-panel animate-fade-up p-4" style="animation-delay:.3s">
+                    <div class="text-center mb-3">
+                        <div class="fw-700 mb-2">Career Readiness Score</div>
+                        <div class="score-circle mx-auto animate-pulse-glow">
+                            <span class="fs-1 fw-900 text-gradient">78%</span>
+                            <small class="text-muted-custom">Ready</small>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-bar-header"><span class="skill-bar-name">C#</span><span class="skill-bar-score">85%</span></div>
+                            <div class="progress"><div class="progress-bar bg-success" data-width="85" style="width:0%"></div></div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-bar-header"><span class="skill-bar-name">SQL</span><span class="skill-bar-score">72%</span></div>
+                            <div class="progress"><div class="progress-bar bg-success" data-width="72" style="width:0%"></div></div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-bar-header"><span class="skill-bar-name">DSA</span><span class="skill-bar-score">52%</span></div>
+                            <div class="progress"><div class="progress-bar bg-warning" data-width="52" style="width:0%"></div></div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-bar-header"><span class="skill-bar-name">ASP.NET Core</span><span class="skill-bar-score">45%</span></div>
+                            <div class="progress"><div class="progress-bar bg-danger" data-width="45" style="width:0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ THREE PILLARS ═══════════════ -->
+<section class="section" style="background:rgba(15,23,42,0.5)">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="feature-card animate-fade-up">
+                    <div class="feature-icon" style="background:rgba(108,99,255,0.2);color:var(--primary-light)"><i class="fas fa-clipboard-check"></i></div>
+                    <h5 class="mb-2">Assess Skills</h5>
+                    <p class="text-secondary-custom small mb-0">Take technical, aptitude, and behavioral assessments to measure your current proficiency.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card animate-fade-up" style="animation-delay:.15s">
+                    <div class="feature-icon" style="background:rgba(249,115,22,0.2);color:#FB923C"><i class="fas fa-chart-line"></i></div>
+                    <h5 class="mb-2">Analyze Gaps</h5>
+                    <p class="text-secondary-custom small mb-0">Compare your skills against career requirements. See exactly where you need to improve.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card animate-fade-up" style="animation-delay:.3s">
+                    <div class="feature-icon" style="background:rgba(16,185,129,0.2);color:#34D399"><i class="fas fa-road"></i></div>
+                    <h5 class="mb-2">Learn & Grow</h5>
+                    <p class="text-secondary-custom small mb-0">Get a personalized learning roadmap with curated resources and mentor support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">How It Works</div>
+            <h2>Your Career Journey in <span class="gradient-text">6 Steps</span></h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var steps = new[] {
+                    ("fa-user-plus", "Create Profile", "Sign up and build your career profile with skills, education, and interests."),
+                    ("fa-bullseye", "Choose Career", "Select your target role — Software Engineer, Data Analyst, Cloud Engineer, and more."),
+                    ("fa-clipboard-list", "Take Assessment", "Complete skill assessments across technical, aptitude, and behavioral categories."),
+                    ("fa-chart-radar", "Analyze Gaps", "Our engine compares your skills to career requirements and identifies your gaps."),
+                    ("fa-road", "Follow Roadmap", "Get a phase-by-phase personalized learning path with curated resources."),
+                    ("fa-people-arrows", "Get Mentorship", "Connect with industry mentors who guide you through your career journey.")
+                };
+                int stepNum = 1;
+                foreach (var (icon, title, desc) in steps)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="glass-panel h-100 d-flex gap-3">
+                            <div class="step-number">@stepNum</div>
+                            <div>
+                                <h6 class="fw-700 mb-1"><i class="fas @icon me-2" style="color:var(--primary-light)"></i>@title</h6>
+                                <p class="text-secondary-custom small mb-0">@desc</p>
+                            </div>
+                        </div>
+                    </div>
+                    stepNum++;
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ CAREER PATHS ═══════════════ -->
+<section class="section" id="careers" style="background:rgba(15,23,42,0.5)">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Popular Careers</div>
+            <h2>Explore <span class="gradient-text">Career Paths</span></h2>
+            <p class="text-secondary-custom">Choose from high-demand career tracks and see exactly what skills you need.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var career in careers)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="career-card text-center">
+                        <div class="feature-icon mx-auto mb-3" style="background:rgba(108,99,255,0.15);color:var(--primary-light);width:56px;height:56px;font-size:1.3rem">
+                            <i class="fas @(career.Icon ?? "fa-briefcase")"></i>
+                        </div>
+                        <h6 class="fw-700 mb-1">@career.Title</h6>
+                        <p class="text-secondary-custom small mb-2">@(career.Description?.Length > 60 ? career.Description[..60] + "..." : career.Description)</p>
+                        <span class="badge" style="background:rgba(16,185,129,0.2);color:#34D399">@(career.DemandLevel ?? "High") Demand</span>
+                        @if (!string.IsNullOrEmpty(career.AverageSalary))
+                        {
+                            <div class="mt-2 small text-muted-custom">@career.AverageSalary</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Why CareerAI?</div>
+            <h2>Everything You Need for <span class="gradient-text">Career Success</span></h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var features = new[] {
+                    ("fa-clipboard-check", "Skill Assessment", "Multiple-choice assessments across technical, aptitude, and behavioral categories."),
+                    ("fa-chart-radar", "Skill Gap Analysis", "Radar charts, bar charts, and heatmaps showing exactly where you stand."),
+                    ("fa-road", "Personalized Roadmap", "Phase-by-phase learning path tailored to your career goal and skill level."),
+                    ("fa-book-open", "Resource Library", "Curated courses, videos, articles from top platforms like Microsoft Learn, Kaggle, freeCodeCamp."),
+                    ("fa-people-arrows", "Mentor Connect", "Find and connect with experienced industry mentors for guidance."),
+                    ("fa-comment-dots", "Career Assistant", "Smart chatbot that answers your career questions and recommends next steps."),
+                    ("fa-chart-line", "Progress Tracking", "Track your learning progress and watch your career readiness score improve."),
+                    ("fa-bell", "Smart Notifications", "Get notified about assessment results, mentor responses, and new resources.")
+                };
+                foreach (var (icon, title, desc) in features)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="glass-panel h-100 text-center">
+                            <i class="fas @icon fs-4 mb-3" style="color:var(--primary-light)"></i>
+                            <h6 class="fw-700 mb-2">@title</h6>
+                            <p class="text-secondary-custom small mb-0">@desc</p>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section class="section text-center" style="background:linear-gradient(135deg, rgba(108,99,255,0.15), rgba(79,70,229,0.1))">
+    <div class="container">
+        <h2 class="mb-3">Ready to <span class="gradient-text">Build Your Career</span>?</h2>
+        <p class="text-secondary-custom mb-4 mx-auto" style="max-width:500px">Join CareerAI and discover your potential. Free forever for students.</p>
+        <a href="/Account/Register" class="btn btn-primary btn-lg">
+            <i class="fas fa-rocket me-2"></i>Start Your Journey
+        </a>
+    </div>
+</section>

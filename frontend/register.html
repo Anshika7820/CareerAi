@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — CareerPath Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body class="auth-page">
+
+<nav class="pub-nav">
+  <a href="index.html" class="pub-nav-brand">
+    <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(61,115,88,0.3)">
+      <i class="fas fa-route" style="color:#fff;font-size:1.05rem"></i>
+    </div>
+    <span>CareerPath</span>
+    <span style="font-size:0.65rem;font-weight:600;color:var(--grey);margin-left:0.35rem;text-transform:uppercase;letter-spacing:0.04em">Portal</span>
+  </a>
+  <div class="pub-nav-actions">
+    <span style="font-size:0.85rem;color:var(--grey)">Already a member?</span>
+    <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+  </div>
+</nav>
+
+<div class="auth-wrap" style="padding:2rem 1rem">
+  <div class="auth-card" style="max-width:520px">
+    <div class="auth-brand">
+      <div class="brand-icon"><i class="fas fa-user-plus"></i></div>
+      <h2>Create Your Account</h2>
+      <p>Join CareerPath to explore career paths and get guidance</p>
+    </div>
+
+    <!-- Role Switcher -->
+    <div class="role-switcher" id="regRoleTabs">
+      <button class="role-tab active" onclick="setRegRole('student',this)">I'm a Student</button>
+      <button class="role-tab" onclick="setRegRole('mentor',this)">I'm a Mentor</button>
+    </div>
+
+    <form id="registerForm" onsubmit="handleRegister(event)">
+      <div class="grid-2" style="gap:0.75rem">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">First Name</label>
+          <input type="text" id="firstName" class="form-control" placeholder="Anshika" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Last Name</label>
+          <input type="text" id="lastName" class="form-control" placeholder="Sharma" required>
+        </div>
+      </div>
+      <div style="height:0.75rem"></div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="regEmail" class="form-control" placeholder="your@email.com" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="phone" class="form-control" placeholder="+91 98765 43210">
+      </div>
+
+      <!-- Student fields -->
+      <div id="studentFields">
+        <div class="form-group">
+          <label class="form-label">Institution / College</label>
+          <input type="text" id="institution" class="form-control" placeholder="IIT Delhi / DU / Any college">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Year of Study</label>
+          <select id="studyYear" class="form-select">
+            <option value="">Select year...</option>
+            <option>1st Year</option><option>2nd Year</option>
+            <option>3rd Year</option><option>4th Year</option>
+            <option>Post Graduate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Field / Stream</label>
+          <select id="stream" class="form-select">
+            <option value="">Select stream...</option>
+            <option>Computer Science &amp; Engineering</option>
+            <option>Electronics &amp; Communication</option>
+            <option>Mechanical Engineering</option>
+            <option>Business Administration</option>
+            <option>Data Science &amp; AI</option>
+            <option>Design</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mentor fields -->
+      <div id="mentorFields" class="hidden">
+        <div class="form-group">
+          <label class="form-label">Current Designation</label>
+          <input type="text" id="designation" class="form-control" placeholder="Senior Software Engineer, Product Manager...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company / Organization</label>
+          <input type="text" id="company" class="form-control" placeholder="Google, Infosys, Startup...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Years of Experience</label>
+          <select id="experience" class="form-select">
+            <option value="">Select...</option>
+            <option>1–3 years</option><option>3–5 years</option>
+            <option>5–10 years</option><option>10+ years</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn Profile URL</label>
+          <input type="text" id="linkedin" class="form-control" placeholder="https://linkedin.com/in/yourname">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="regPassword" class="form-control" placeholder="Min. 6 characters + 1 digit" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter password" required>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:1.25rem">
+        <input type="checkbox" id="agree" required style="accent-color:var(--navy);width:14px;height:14px;margin-top:2px;flex-shrink:0">
+        <label for="agree" style="font-size:0.8rem;color:var(--grey);cursor:pointer">
+          I agree to the <a href="javascript:void(0)" onclick="api.showToast('CareerPath Portal Terms: Educational career guidance and assessment use only.','success')" style="color:var(--navy);font-weight:600">Terms of Service</a> and <a href="javascript:void(0)" onclick="api.showToast('Privacy Policy: Your profile and assessment scores are private to your portal.','success')" style="color:var(--navy);font-weight:600">Privacy Policy</a>
+        </label>
+      </div>
+
+      <button type="submit" id="regBtn" class="btn btn-primary btn-block btn-lg">
+        <i class="fas fa-user-plus"></i> <span id="regBtnText">Create Account</span>
+      </button>
+    </form>
+
+    <div class="separator"></div>
+    <p style="text-align:center;font-size:0.82rem">
+      Already have an account? <a href="login.html" style="color:var(--navy);font-weight:600">Sign in here</a>
+    </p>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let currentRegRole = 'student';
+
+function setRegRole(role, btn) {
+  currentRegRole = role;
+  document.querySelectorAll('#regRoleTabs .role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (role === 'student') {
+    document.getElementById('studentFields').classList.remove('hidden');
+    document.getElementById('mentorFields').classList.add('hidden');
+  } else {
+    document.getElementById('studentFields').classList.add('hidden');
+    document.getElementById('mentorFields').classList.remove('hidden');
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const pwd = document.getElementById('regPassword').value;
+  const cpwd = document.getElementById('confirmPassword').value;
+  if (pwd !== cpwd) { api.showToast('Passwords do not match.', 'error'); return; }
+
+  const btn = document.getElementById('regBtn');
+  btn.disabled = true;
+  document.getElementById('regBtnText').textContent = 'Creating account...';
+
+  const payload = {
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName: document.getElementById('lastName').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    password: pwd,
+    role: currentRegRole === 'mentor' ? 'Mentor' : 'Student',
+    phone: document.getElementById('phone').value.trim(),
+    institution: document.getElementById('institution')?.value.trim() || '',
+    studyYear: document.getElementById('studyYear')?.value || '',
+    stream: document.getElementById('stream')?.value || '',
+    designation: document.getElementById('designation')?.value.trim() || '',
+    company: document.getElementById('company')?.value.trim() || '',
+    experience: document.getElementById('experience')?.value || '',
+    linkedin: document.getElementById('linkedin')?.value.trim() || ''
+  };
+
+  if (!/\d/.test(pwd)) {
+    api.showToast('Password must contain at least one number (0-9).', 'error');
+    btn.disabled = false;
+    document.getElementById('regBtnText').textContent = 'Create Account';
+    return;
+  }
+
+  const res = await api.register(payload);
+  if (res && res.success) {
+    api.showToast(res.message || `Account created as ${payload.role}! Please sign in.`, 'success');
+    setTimeout(() => {
+      window.location.href = 'login.html';
+    }, 1000);
+  } else {
+    api.showToast(res?.message || 'Registration failed. Please check your details.', 'error');
+    btn.disabled = false;
+    document.getElementById('regBtnText').textContent = 'Create Account';
+  }
+}
+</script>
+</body>
+</html>

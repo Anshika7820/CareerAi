@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Academic Dashboard — CareerPath Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+
+<!-- SIDEBAR (Reference Image 1: Deep Academic Navy) -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon"><i class="fas fa-route"></i></div>
+    <div class="sidebar-logo-text">CareerPath<span class="sub">Student Portal</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Academic Workspace</div>
+    <a href="dashboard.html" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    
+    <div class="sidebar-section">Diagnostic &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-check"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-pie"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-map-marked-alt"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-reader"></i> Courses</a>
+    
+    <div class="sidebar-section">Guidance &amp; Network</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-friends"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <h2>Student Dashboard</h2>
+      <p id="todayDate">Loading date...</p>
+    </div>
+    <div class="topbar-right">
+      <a href="assessments.html" class="btn btn-green btn-sm"><i class="fas fa-play"></i> Take Assessment</a>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    
+    <!-- Institutional Welcome Banner (Reference Image 1: Academic Greeting & Metric Chips) -->
+    <!-- Institutional Welcome Banner (Reference Image 1: Academic Greeting & Metric Chips) -->
+    <div class="card mb-3" style="margin-bottom:1.75rem;border-left:4px solid var(--green)">
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem">
+        <div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem">
+            Academic Year 2026/2027 &bull; Semester 1 &bull; Enrolled
+          </div>
+          <h3 style="font-size:1.55rem;color:var(--navy);margin-bottom:0.35rem">
+            Good morning, <span id="welcomeName">Anshika</span>! 👋
+          </h3>
+          <p style="margin:0;font-size:0.9rem;color:var(--grey)">
+            Target Profile: <strong style="color:var(--navy)" id="targetCareerBanner">Full Stack Developer</strong> &bull; You are currently in the top 15% of evaluated peers.
+          </p>
+        </div>
+
+        <!-- Academic Metric Chips -->
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 1rem;text-align:center;min-width:100px">
+            <div style="font-size:0.68rem;font-weight:700;color:var(--grey);text-transform:uppercase">Grad Year</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy)" id="dashChipGrad">--</div>
+          </div>
+          <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 1rem;text-align:center;min-width:100px">
+            <div style="font-size:0.68rem;font-weight:700;color:var(--grey);text-transform:uppercase">Courses</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy)" id="dashChipCourses">0 / 0</div>
+          </div>
+          <div style="background:var(--green-subtle);border:1px solid #C6E7D2;border-radius:var(--radius-sm);padding:0.6rem 1rem;text-align:center;min-width:100px">
+            <div style="font-size:0.68rem;font-weight:700;color:var(--green-dark);text-transform:uppercase">Career Fit</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--green-dark)" id="dashChipFit">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Career Readiness Index</div>
+        <div class="stat-value green" id="dashStatReadiness">0%</div>
+        <div class="stat-sub" id="dashStatReadinessSub">vs target benchmark</div>
+        <div class="progress-bar mt-1"><div class="progress-fill" id="dashStatReadinessBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Diagnostic Tests Completed</div>
+        <div class="stat-value" id="dashStatTests">0 / 0</div>
+        <div class="stat-sub" id="dashStatTestsSub">Average score: 0%</div>
+        <div class="progress-bar mt-1"><div class="progress-fill" id="dashStatTestsBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Matched Skill Competencies</div>
+        <div class="stat-value" id="dashStatMatched">0</div>
+        <div class="stat-sub" id="dashStatMissingSub">0 priority gaps remaining</div>
+        <div class="progress-bar mt-1"><div class="progress-fill warning" id="dashStatMatchedBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Mentorship Track</div>
+        <div class="stat-value" style="font-size:1.35rem;margin-top:0.35rem" id="dashStatMentor">Not Connected</div>
+        <div class="stat-sub" id="dashStatMentorSub"><i class="fas fa-calendar-check" style="color:var(--green)"></i> Request a mentor to begin</div>
+      </div>
+    </div>
+
+    <!-- Layout Grid: Left Side (Schedule & Classes), Right Side (Calendar & Tasks) -->
+    <div class="grid-2" style="gap:1.5rem;margin-bottom:1.75rem">
+      
+      <!-- Today's Schedule & Guidance Sessions (From Reference Image 1) -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div>
+            <h4>Today's Sessions &amp; Diagnostic Schedule</h4>
+            <p>Live schedule for Wednesday, Nov 25, 2026</p>
+          </div>
+          <span class="badge badge-navy">Term 1</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Activity / Module</th>
+                <th>Instructor / Venue</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;color:var(--navy);white-space:nowrap">09:00 AM</td>
+                <td>
+                  <strong>JavaScript Advanced Diagnostic</strong>
+                  <div style="font-size:0.72rem;color:var(--grey)">Closures, Event Loop &amp; Promises</div>
+                </td>
+                <td style="color:var(--grey)">Online Sandbox</td>
+                <td><span class="badge badge-green">Completed</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--navy);white-space:nowrap">11:30 AM</td>
+                <td>
+                  <strong>System Design Architecture Lab</strong>
+                  <div style="font-size:0.72rem;color:var(--grey)">Load Balancing &amp; Caching Strategies</div>
+                </td>
+                <td style="color:var(--grey)">Virtual Lab 2</td>
+                <td><span class="badge badge-navy">In Progress</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--navy);white-space:nowrap">04:00 PM</td>
+                <td>
+                  <strong>1-on-1 Career Counselling</strong>
+                  <div style="font-size:0.72rem;color:var(--grey)">Resume Review &amp; Target Roadmap</div>
+                </td>
+                <td style="color:var(--grey)">Dr. Priya Sharma</td>
+                <td><span class="badge badge-amber">Upcoming</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Skill Competency Meter & Target Fit -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div>
+            <h4>Target Readiness Meter</h4>
+            <p>Full Stack Developer Competencies</p>
+          </div>
+          <a href="skill-gap.html" class="btn btn-ghost btn-sm">Full Matrix <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap">
+            <div class="circle-meter" style="margin:0">
+              <svg viewBox="0 0 130 130">
+                <circle class="track" cx="65" cy="65" r="54"/>
+                <circle class="fill" cx="65" cy="65" r="54"
+                  stroke-dasharray="339"
+                  stroke-dashoffset="74"/>
+              </svg>
+              <div class="label">
+                <div class="pct">78%</div>
+                <div class="sub">Job Ready</div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:180px">
+              <div style="font-weight:700;color:var(--navy);font-size:0.95rem;margin-bottom:0.25rem">Next Milestone: 85% Target</div>
+              <p style="font-size:0.8rem;margin-bottom:0.75rem">Complete the pending Database Normalization test to unlock your verified placement badge.</p>
+              <a href="take-test.html?id=2" class="btn btn-primary btn-sm"><i class="fas fa-play"></i> Start Database Test</a>
+            </div>
+          </div>
+
+          <!-- Top Skills Progress -->
+          <div id="dashboardSkillBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <h4 style="font-size:0.9rem;font-weight:800;color:var(--navy);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.04em">Direct Action Hub</h4>
+    <div class="action-tiles mb-3" style="margin-bottom:1.75rem">
+      <a href="work-plan.html" class="action-tile">
+        <div class="tile-icon" style="background:var(--green-subtle);color:var(--green)"><i class="fas fa-calendar-check"></i></div>
+      </a>
+      <a href="assessments.html" class="action-tile">
+        <div class="tile-icon"><i class="fas fa-clipboard-check"></i></div>
+        <div class="tile-text"><strong>Diagnostic Tests</strong><span>Test your current skills</span></div>
+        <div class="tile-text"><strong>Diagnostic Tests</strong><span>Test your current skills</span></div>
+      </a>
+      <a href="skill-gap.html" class="action-tile">
+        <div class="tile-icon" style="background:var(--green-subtle);color:var(--green)"><i class="fas fa-chart-pie"></i></div>
+        <div class="tile-text"><strong>Skill Gap Matrix</strong><span>Analyze vs target roles</span></div>
+      </a>
+      <a href="learning-path.html" class="action-tile">
+        <div class="tile-icon" style="background:var(--amber-subtle);color:var(--amber)"><i class="fas fa-road"></i></div>
+        <div class="tile-text"><strong>12-Week Roadmap</strong><span>Track weekly milestones</span></div>
+      </a>
+      <a href="resources.html" class="action-tile">
+        <div class="tile-icon" style="background:var(--purple-subtle);color:var(--purple)"><i class="fas fa-book-reader"></i></div>
+        <div class="tile-text"><strong>Curated Courses</strong><span>Top vetted certificates</span></div>
+      </a>
+      <a href="mentors.html" class="action-tile">
+        <div class="tile-icon" style="background:var(--blue-subtle);color:var(--blue)"><i class="fas fa-user-friends"></i></div>
+        <div class="tile-text"><strong>Expert Mentors</strong><span>Book 1-on-1 guidance</span></div>
+      </a>
+      <a href="career-goal.html" class="action-tile">
+        <div class="tile-icon"><i class="fas fa-bullseye"></i></div>
+        <div class="tile-text"><strong>Target Career</strong><span>Update your target role</span></div>
+      </a>
+    </div>
+
+    <!-- Announcements & Active Assignments (From Reference Image 1) -->
+    <div class="grid-2" style="gap:1.5rem">
+      
+      <!-- Academic Announcements (From Image 1) -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div>
+            <h4>Campus &amp; Placement Announcements</h4>
+            <p>Official alerts and notices</p>
+          </div>
+          <span class="badge badge-amber"><i class="fas fa-bullhorn"></i> New</span>
+        </div>
+        <div class="card-body" id="dashboardAnnouncementsBody" style="padding:1rem 1.5rem">
+          <p style="font-size:0.82rem;color:var(--grey);margin:0">Loading live announcements...</p>
+        </div>
+      </div>
+
+      <!-- Actionable Assignments & Roadmap Tasks (From Image 1) -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div>
+            <h4>Weekly Learning Deliverables</h4>
+            <p>Week 5: Backend &amp; API Integration</p>
+          </div>
+          <a href="learning-path.html" class="btn btn-outline btn-sm">View Path</a>
+        </div>
+        <div class="card-body" style="padding:1rem 1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--border)">
+            <div>
+              <strong style="font-size:0.88rem;color:var(--navy)">Build RESTful Express Endpoints</strong>
+              <div style="font-size:0.75rem;color:var(--grey)">Course: Full Stack Open &bull; Due Friday</div>
+            </div>
+            <span class="badge badge-green"><i class="fas fa-check"></i> Done</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--border)">
+            <div>
+              <strong style="font-size:0.88rem;color:var(--navy)">Database Schema &amp; Indexing Practice</strong>
+              <div style="font-size:0.75rem;color:var(--grey)">Module: SQL Architecture &bull; Due Sunday</div>
+            </div>
+            <span class="badge badge-amber">Pending</span>
+          </div>
+
+      <!-- Today's Daily Work Plan Card -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div>
+            <h4>Today's Work Plan</h4>
+            <p id="dashWpSub">Loading 30-day action plan...</p>
+          </div>
+          <a href="work-plan.html" class="btn btn-green btn-sm">Open Plan <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-body" style="padding:1rem 1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--navy)" id="dashWpDayLabel">Day -- of 30</span>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--green)" id="dashWpProgress">0% Overall</span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:0.9rem"><div class="progress-fill" id="dashWpBar" style="width:0%"></div></div>
+          <div id="dashWpTasksList">
+            <p style="font-size:0.82rem;color:var(--grey);margin:0">Loading today's tasks...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+// Auto-init role-aware profile on every authenticated page
+document.addEventListener('DOMContentLoaded', function() {
+  const user = api.initProfile(['Student']);
+  if (!user) return;
+  
+  // Update banner goal
+  if (user && user.targetCareer) {
+    const el = document.getElementById('targetCareerBanner');
+    if (el) el.textContent = user.targetCareer;
+  }
+
+  // Set date
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const dateEl = document.getElementById('todayDate');
+  if (dateEl) dateEl.textContent = dateStr;
+
+  loadDashboardSkillReadiness();
+
+  loadDashboardWorkPlan();
+  loadDashboardSummary();
+  loadDashboardAnnouncements();
+  window.addEventListener('careerai:notification', () => {
+    loadDashboardWorkPlan();
+    loadDashboardSummary();
+    loadDashboardAnnouncements();
+  });
+});
+
+async function loadDashboardSummary() {
+  const s = await api.getStudentDashboardSummary();
+  if (!s || !s.success) return;
+  document.getElementById('dashChipGrad') && (document.getElementById('dashChipGrad').textContent = s.graduationYear || '--');
+  document.getElementById('dashChipCourses') && (document.getElementById('dashChipCourses').textContent = `${s.coursesCompleted} / ${s.coursesSaved || s.totalCourses}`);
+  document.getElementById('dashChipFit') && (document.getElementById('dashChipFit').textContent = `${s.readinessScore}%`);
+
+  document.getElementById('dashStatReadiness') && (document.getElementById('dashStatReadiness').textContent = `${s.readinessScore}%`);
+  document.getElementById('dashStatReadinessBar') && (document.getElementById('dashStatReadinessBar').style.width = `${s.readinessScore}%`);
+  document.getElementById('dashStatTests') && (document.getElementById('dashStatTests').textContent = `${s.assessmentsCompleted} / ${s.totalAssessments}`);
+  document.getElementById('dashStatTestsSub') && (document.getElementById('dashStatTestsSub').textContent = `Average score: ${s.avgAssessmentScore}%`);
+  const testPct = s.totalAssessments ? Math.round((s.assessmentsCompleted / s.totalAssessments) * 100) : 0;
+  document.getElementById('dashStatTestsBar') && (document.getElementById('dashStatTestsBar').style.width = `${testPct}%`);
+
+  document.getElementById('dashStatMatched') && (document.getElementById('dashStatMatched').textContent = s.matchedSkillsCount);
+  document.getElementById('dashStatMissingSub') && (document.getElementById('dashStatMissingSub').textContent = `${s.missingSkillsCount} priority gaps remaining`);
+  const totSk = s.matchedSkillsCount + s.missingSkillsCount;
+  document.getElementById('dashStatMatchedBar') && (document.getElementById('dashStatMatchedBar').style.width = `${totSk ? Math.round((s.matchedSkillsCount / totSk) * 100) : 0}%`);
+
+  document.getElementById('dashStatMentor') && (document.getElementById('dashStatMentor').textContent = s.activeMentorName || 'Not Connected');
+  document.getElementById('dashStatMentorSub') && (document.getElementById('dashStatMentorSub').innerHTML = s.activeMentorName
+    ? `<i class="fas fa-calendar-check" style="color:var(--green)"></i> ${s.nextSessionText || 'Workspace active'}`
+    : `<i class="fas fa-user-plus"></i> <a href="mentors.html" style="color:var(--navy)">Find a Mentor</a>`);
+}
+
+async function loadDashboardAnnouncements() {
+  const el = document.getElementById('dashboardAnnouncementsBody');
+  if (!el) return;
+  const res = await api.getAnnouncements();
+  const list = (res && res.success) ? (res.announcements || []) : [];
+  if (!list.length) {
+    el.innerHTML = '<p style="font-size:0.82rem;color:var(--grey);margin:0">No active campus notices right now.</p>';
+    return;
+  }
+  el.innerHTML = list.slice(0, 4).map((a, i) => `
+    <div style="padding:0.75rem 0;${i < Math.min(list.length, 4) - 1 ? 'border-bottom:1px solid var(--border);' : ''}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem">
+        <strong style="font-size:0.88rem;color:var(--navy)">${a.title}</strong>
+        <span style="font-size:0.72rem;color:var(--grey)">${a.date}</span>
+      </div>
+      <p style="font-size:0.8rem;margin:0">${a.body}</p>
+    </div>`).join('');
+}
+
+async function loadDashboardWorkPlan() {
+  const res = await api.getCurrentWorkPlan();
+  const listEl = document.getElementById('dashWpTasksList');
+  const wp = res && (res.plan || res.workPlan);
+  if (!res || !res.success || !wp) {
+    if (listEl) listEl.innerHTML = '<p style="font-size:0.82rem;color:var(--grey);margin:0">Generate your personalized 30-day work plan on the Daily Work Plan page.</p>';
+    return;
+  }
+  const activeDay = (wp.days || []).find(d => d.dayNumber === wp.currentDay) || (wp.days || [])[0];
+  document.getElementById('dashWpSub').textContent = `${wp.careerTitle || wp.careerGoal || 'Target Role'} • ${activeDay ? activeDay.title : 'Daily Plan'}`;
+  document.getElementById('dashWpDayLabel').textContent = `Day ${wp.currentDay} of ${wp.totalDays}`;
+  document.getElementById('dashWpProgress').textContent = `${wp.overallProgress}% Overall`;
+  document.getElementById('dashWpBar').style.width = `${wp.overallProgress}%`;
+
+  if (!activeDay || !activeDay.tasks || !activeDay.tasks.length) {
+    listEl.innerHTML = '<p style="font-size:0.82rem;color:var(--grey);margin:0">No tasks found for today.</p>';
+    return;
+  }
+  listEl.innerHTML = activeDay.tasks.slice(0, 4).map((t, idx) => {
+    const done = t.status === 'Approved' || t.status === 'Submitted';
+    const badgeCls = t.status === 'Approved' ? 'badge-green' : t.status === 'Submitted' ? 'badge-navy' : t.status === 'Skipped' || t.status === 'Rescheduled' ? 'badge-grey' : 'badge-amber';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0;${idx < Math.min(activeDay.tasks.length, 4) - 1 ? 'border-bottom:1px solid var(--border);' : ''}">
+      <div>
+        <strong style="font-size:0.85rem;color:var(--navy);${done ? 'text-decoration:line-through;opacity:0.75;' : ''}">${t.title}</strong>
+        <div style="font-size:0.72rem;color:var(--grey)">${t.taskType} &bull; ${t.estimatedMinutes} min</div>
+      </div>
+      <span class="badge ${badgeCls}">${t.status}</span>
+    </div>`;
+  }).join('');
+}
+
+async function loadDashboardSkillReadiness() {
+  const res = await api.getStudentSkillGaps();
+  if (!res || !res.success) return;
+  const pctEl = document.querySelector('.circle-meter .pct');
+  if (pctEl) pctEl.textContent = (res.readinessScore ?? 0) + '%';
+  const fillEl = document.querySelector('.circle-meter .fill');
+  if (fillEl) fillEl.setAttribute('stroke-dashoffset', String(Math.round(339 * (1 - (res.readinessScore || 0) / 100))));
+  const goalEl = document.getElementById('targetCareerBanner');
+  if (goalEl && res.careerTitle) goalEl.textContent = res.careerTitle;
+
+  const sbContainer = document.getElementById('dashboardSkillBars');
+  const skills = (res.gaps || []).slice(0, 4);
+  if (sbContainer && skills.length) {
+    sbContainer.innerHTML = skills.map(s => `
+      <div style="margin-bottom:0.75rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.25rem">
+          <span style="font-weight:600;color:var(--navy)">${api.escapeHtml(s.name)}</span>
+          <span style="font-weight:700;color:var(--grey)">${s.currentLevel}% / ${s.requiredLevel}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill ${s.currentLevel >= s.requiredLevel ? '' : 'warning'}" style="width:${s.currentLevel}%"></div></div>
+      </div>`).join('');
+  }
+}
+</script>
+</body>
+</html>

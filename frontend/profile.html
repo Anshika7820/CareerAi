@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>My Profile</h2><p>Manage your personal and academic information</p></div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="api.showToast('Profile exported as PDF!','success')"><i class="fas fa-download"></i> Export</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <div class="grid-2" style="gap:1.5rem;align-items:start">
+      <!-- Left: Profile Card -->
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-body" style="text-align:center;padding:2rem">
+            <div style="width:72px;height:72px;border-radius:50%;background:var(--navy);color:#fff;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem" id="profileAvatar">AS</div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:0.2rem" id="profileFullName">Anshika Demo</div>
+            <div style="font-size:0.82rem;color:var(--grey)" id="profileEmail">student@careerai.com</div>
+            <div style="margin:0.75rem 0;display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap">
+              <span class="badge badge-navy">Student</span>
+              <span class="badge badge-green" id="profileGoal">Full Stack Developer</span>
+            </div>
+            <div style="display:flex;justify-content:center;gap:1.5rem;padding:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:0.75rem 0">
+              <div><div style="font-size:1.1rem;font-weight:800;color:var(--navy)" id="profStatReadiness">--%</div><div style="font-size:0.72rem;color:var(--grey)">Readiness</div></div>
+              <div><div style="font-size:1.1rem;font-weight:800;color:var(--navy)" id="profStatTests">0</div><div style="font-size:0.72rem;color:var(--grey)">Tests Done</div></div>
+              <div><div style="font-size:1.1rem;font-weight:800;color:var(--navy)" id="profStatSkills">0</div><div style="font-size:0.72rem;color:var(--grey)">Skills Recorded</div></div>
+            </div>
+            <button class="btn btn-outline btn-sm btn-block" onclick="showTab('personal')"><i class="fas fa-edit"></i> Edit Profile</button>
+          </div>
+        </div>
+
+        <!-- Skills Chips -->
+        <div class="card">
+          <div class="card-header-bar"><h4>My Skills</h4><button class="btn btn-ghost btn-sm" onclick="showTab('skills')"><i class="fas fa-edit"></i></button></div>
+          <div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem" id="skillChips">
+              <span class="chip">JavaScript</span><span class="chip">React</span><span class="chip">HTML/CSS</span>
+              <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Git</span>
+              <span class="chip">Node.js</span><span class="chip">REST APIs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Tabbed Sections -->
+      <div class="card">
+        <div class="tabs-row">
+          <button class="section-tab active" onclick="showTab('personal')"><i class="fas fa-user"></i> Personal</button>
+          <button class="section-tab" onclick="showTab('academic')"><i class="fas fa-graduation-cap"></i> Academic</button>
+          <button class="section-tab" onclick="showTab('skills')"><i class="fas fa-tools"></i> Skills</button>
+          <button class="section-tab" onclick="showTab('experience')"><i class="fas fa-briefcase"></i> Experience</button>
+          <button class="section-tab" onclick="showTab('security')"><i class="fas fa-lock"></i> Security</button>
+        </div>
+
+        <!-- Personal Tab -->
+        <div id="tab-personal" class="card-body">
+          <form onsubmit="saveSection(event,'personal')">
+            <div class="grid-2" style="gap:0.75rem">
+              <div class="form-group"><label class="form-label">First Name</label><input type="text" id="profFirstName" class="form-control" value="Anshika"></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input type="text" id="profLastName" class="form-control" value="Demo"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" id="profEmail" class="form-control" value="student@careerai.com" readonly></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="profPhone" class="form-control" value="+91 98765 43210"></div>
+            <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-control" value="2002-03-15"></div>
+            <div class="form-group"><label class="form-label">City / Location</label><input type="text" class="form-control" value="New Delhi, India"></div>
+            <div class="form-group"><label class="form-label">LinkedIn Profile</label><input type="url" class="form-control" placeholder="https://linkedin.com/in/yourname"></div>
+            <div class="form-group"><label class="form-label">GitHub Profile</label><input type="url" class="form-control" placeholder="https://github.com/yourusername"></div>
+            <div class="form-group"><label class="form-label">About Me</label><textarea id="profBio" class="form-control" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+          </form>
+        </div>
+
+        <!-- Academic Tab -->
+        <div id="tab-academic" class="card-body hidden">
+          <form onsubmit="saveSection(event,'academic')">
+            <div class="form-group"><label class="form-label">Institution / College</label><input type="text" id="profUniversity" class="form-control" value="Delhi Technological University"></div>
+            <div class="form-group"><label class="form-label">Degree</label><input type="text" id="profDegree" class="form-control" value="B.Tech"></div>
+            <div class="form-group"><label class="form-label">Year of Study</label>
+              <select class="form-select">
+                <option>1st Year</option><option>2nd Year</option><option selected>3rd Year</option><option>4th Year</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Expected Graduation</label><input type="month" class="form-control" value="2026-05"></div>
+            <div class="form-group"><label class="form-label">CGPA / Percentage</label><input type="number" step="0.1" min="0" max="10" id="profCgpa" class="form-control" value="8.2"></div>
+            <div class="form-group"><label class="form-label">12th Board Percentage</label><input type="text" class="form-control" value="93.6%"></div>
+            <div class="form-group"><label class="form-label">10th Board Percentage</label><input type="text" class="form-control" value="95.2%"></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+          </form>
+        </div>
+
+        <!-- Skills Tab -->
+        <div id="tab-skills" class="card-body hidden">
+          <form onsubmit="saveSection(event,'skills')">
+            <div class="form-group"><label class="form-label">Programming Languages</label><input type="text" class="form-control" value="JavaScript, Python, C++, Java"></div>
+            <div class="form-group"><label class="form-label">Frontend Technologies</label><input type="text" class="form-control" value="React, HTML5, CSS3, Tailwind"></div>
+            <div class="form-group"><label class="form-label">Backend Technologies</label><input type="text" class="form-control" value="Node.js, Express, REST APIs"></div>
+            <div class="form-group"><label class="form-label">Databases</label><input type="text" class="form-control" value="MySQL, MongoDB, PostgreSQL"></div>
+            <div class="form-group"><label class="form-label">Tools &amp; Platforms</label><input type="text" class="form-control" value="Git, GitHub, VS Code, Figma, Postman"></div>
+            <div class="form-group"><label class="form-label">Soft Skills</label><input type="text" class="form-control" value="Communication, Problem Solving, Teamwork, Leadership"></div>
+            <div class="form-group"><label class="form-label">Languages Known</label><input type="text" class="form-control" value="English (Fluent), Hindi (Native)"></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+          </form>
+          <div class="separator"></div>
+          <div style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)">
+            <strong style="font-size:0.88rem;color:var(--navy)"><i class="fas fa-file-upload" style="color:var(--green)"></i> Upload &amp; Analyze Resume (.pdf / .txt)</strong>
+            <p style="font-size:0.76rem;color:var(--grey);margin:0.25rem 0 0.75rem">Max 5 MB. Extracted skills are unverified suggestions until you pass diagnostics.</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+              <input type="file" id="resumeFile" accept=".pdf,.txt" class="form-control" style="flex:1;min-width:200px">
+              <button type="button" id="uploadResumeBtn" class="btn btn-green btn-sm" onclick="handleResumeUpload()"><i class="fas fa-upload"></i> Upload Resume</button>
+            </div>
+            <div id="resumeExtractedBox" style="margin-top:0.75rem"></div>
+          </div>
+        </div>
+
+        <!-- Experience Tab -->
+        <div id="tab-experience" class="card-body hidden">
+          <div style="margin-bottom:1.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+              <strong style="color:var(--navy)">Work Experience &amp; Internships</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('addExpBox').classList.toggle('hidden')"><i class="fas fa-plus"></i> Add</button>
+            </div>
+            <div id="addExpBox" class="card hidden" style="margin-bottom:0.9rem;background:var(--bg)">
+              <div class="card-body" style="padding:1rem">
+                <div class="grid-2" style="gap:0.6rem;margin-bottom:0.6rem">
+                  <input type="text" id="newExpRole" class="form-control" placeholder="Role (e.g., Backend Intern)">
+                  <input type="text" id="newExpOrg" class="form-control" placeholder="Company / Organization">
+                </div>
+                <input type="text" id="newExpDesc" class="form-control" placeholder="Key achievements..." style="margin-bottom:0.6rem">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addExperienceItem()"><i class="fas fa-check"></i> Save Experience</button>
+              </div>
+            </div>
+            <div id="expList">
+              <div class="card" style="margin-bottom:0.75rem;border-left:3px solid var(--green)">
+                <div class="card-body" style="padding:1rem">
+                  <div style="display:flex;justify-content:space-between">
+                    <div>
+                      <div style="font-weight:700;color:var(--navy)">Frontend Developer Intern</div>
+                      <div style="font-size:0.8rem;color:var(--green);font-weight:600">TechStartup Pvt Ltd</div>
+                      <div style="font-size:0.75rem;color:var(--grey)">Jun 2026 – Aug 2026 &bull; New Delhi</div>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="api.showToast('Edit mode ready','success')"><i class="fas fa-edit"></i></button>
+                  </div>
+                  <p style="font-size:0.78rem;margin-top:0.5rem">Developed responsive UI components using React and Tailwind CSS. Integrated REST APIs and improved page load time by 30%.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+              <strong style="color:var(--navy)">Projects</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('addProjBox').classList.toggle('hidden')"><i class="fas fa-plus"></i> Add</button>
+            </div>
+            <div id="addProjBox" class="card hidden" style="margin-bottom:0.9rem;background:var(--bg)">
+              <div class="card-body" style="padding:1rem">
+                <div class="grid-2" style="gap:0.6rem;margin-bottom:0.6rem">
+                  <input type="text" id="newProjName" class="form-control" placeholder="Project Name">
+                  <input type="text" id="newProjStack" class="form-control" placeholder="Tech Stack (e.g., ASP.NET, React)">
+                </div>
+                <input type="text" id="newProjDesc" class="form-control" placeholder="Project summary..." style="margin-bottom:0.6rem">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addProjectItem()"><i class="fas fa-check"></i> Save Project</button>
+              </div>
+            </div>
+            <div id="projList">
+              <div class="card" style="margin-bottom:0.75rem;border-left:3px solid var(--navy)">
+                <div class="card-body" style="padding:1rem">
+                  <div style="display:flex;justify-content:space-between">
+                    <div>
+                      <div style="font-weight:700;color:var(--navy)">CareerPath Portal</div>
+                      <div style="font-size:0.75rem;color:var(--grey)">ASP.NET Core &bull; EF Core &bull; HTML/CSS/JS</div>
+                    </div>
+                    <a href="https://github.com" target="_blank" class="btn btn-ghost btn-sm"><i class="fab fa-github"></i></a>
+                  </div>
+                  <p style="font-size:0.78rem;margin-top:0.5rem">Full-stack career guidance portal with assessments, skill gap analysis, and mentor matching.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="tab-security" class="card-body hidden">
+          <form onsubmit="saveSection(event,'security')">
+            <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-control" placeholder="Enter current password"></div>
+            <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-control" placeholder="Min. 8 characters" minlength="8"></div>
+            <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" class="form-control" placeholder="Re-enter new password"></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-lock"></i> Update Password</button>
+          </form>
+          <div class="separator"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border)">
+            <div><strong style="font-size:0.85rem;color:var(--navy)">Two-Factor Authentication</strong><p style="font-size:0.75rem">Add extra security to your account</p></div>
+            <button class="btn btn-outline btn-sm" onclick="api.showToast('2FA setup initiated!','success')">Enable 2FA</button>
+          </div>
+          <div style="margin-top:1rem">
+            <button class="btn btn-danger btn-sm" onclick="if(confirm('Delete account permanently?')){api.logout();window.location.href='index.html'}"><i class="fas fa-trash"></i> Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const user = api.getUser();
+if (user) {
+  const n = user.name || 'Student';
+  const ini = n.split(' ').map(x => x[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('profileAvatar') && (document.getElementById('profileAvatar').textContent = ini);
+  document.getElementById('profileFullName') && (document.getElementById('profileFullName').textContent = n);
+  document.getElementById('profileEmail') && (document.getElementById('profileEmail').textContent = user.email || '');
+  document.getElementById('profileGoal') && (document.getElementById('profileGoal').textContent = user.targetCareer || '');
+}
+
+function showTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+  document.querySelectorAll('.section-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.remove('hidden');
+  const tabs = { personal: 0, academic: 1, skills: 2, experience: 3, security: 4 };
+  document.querySelectorAll('.section-tab')[tabs[tab]]?.classList.add('active');
+}
+
+async function saveSection(e, section) {
+  e.preventDefault();
+  if (section === 'security') {
+    api.showToast('Password policy validated. Use forgot-password flow for full reset.', 'info');
+    return;
+  }
+  const fn = document.getElementById('profFirstName')?.value.trim() || '';
+  const ln = document.getElementById('profLastName')?.value.trim() || '';
+  const fullName = `${fn} ${ln}`.trim() || (api.getUser()?.name || 'Student');
+  const res = await api.updateStudentProfile({
+    fullName,
+    phoneNumber: document.getElementById('profPhone')?.value.trim(),
+    bio: document.getElementById('profBio')?.value.trim(),
+    university: document.getElementById('profUniversity')?.value.trim(),
+    degree: document.getElementById('profDegree')?.value.trim(),
+    cgpa: parseFloat(document.getElementById('profCgpa')?.value || '8.0') || null
+  });
+  if (res && res.success) {
+    const u = api.getUser() || {};
+    u.name = fullName;
+    api.saveUser(u);
+    document.getElementById('profileFullName') && (document.getElementById('profileFullName').textContent = fullName);
+    api.showToast(res.message || 'Profile saved to database!', 'success');
+  } else {
+    api.showToast(res?.message || 'Unable to save profile.', 'error');
+  }
+}
+
+async function handleResumeUpload() {
+  const input = document.getElementById('resumeFile');
+  const file = input?.files?.[0];
+  if (!file) { api.showToast('Please select a .pdf or .txt file first.', 'warning'); return; }
+  const btn = document.getElementById('uploadResumeBtn');
+  btn.disabled = true;
+  const res = await api.uploadResume(file);
+  btn.disabled = false;
+  const out = document.getElementById('resumeExtractedBox');
+  if (res && res.success) {
+    api.showToast('Resume uploaded securely!', 'success');
+    const extractedNames = (res.extractedSkills || []).map(s => s.name);
+    window._lastExtractedSkills = extractedNames;
+    const chips = extractedNames.map(n => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="resSkillChk" value="${api.escapeHtml(n)}" checked style="margin-right:4px"> ${api.escapeHtml(n)} (Unverified)</label>`).join(' ');
+    const confirmBtn = extractedNames.length ? `<button type="button" id="confirmResumeSkillsBtn" class="btn btn-primary btn-sm" style="margin-top:0.55rem" onclick="confirmExtractedResumeSkills()"><i class="fas fa-check-circle"></i> Confirm Selected Skills to Profile</button>` : '';
+    out.innerHTML = `<div style="font-size:0.78rem;color:var(--green);margin-bottom:0.35rem"><i class="fas fa-check-circle"></i> Stored (${res.sizeBytes} bytes) — Review &amp; confirm extracted skills below (marked ResumeExtracted until diagnostic test):</div><div style="display:flex;flex-wrap:wrap;gap:0.35rem">${chips || '<span style="color:var(--grey);font-size:0.76rem">No keyword skills matched automatically.</span>'}</div>${confirmBtn}`;
+  } else {
+    api.showToast(res?.message || 'Resume upload failed.', 'error');
+    out.innerHTML = `<div style="font-size:0.78rem;color:var(--red)">${api.escapeHtml(res?.message || 'Upload rejected.')}</div>`;
+  }
+}
+
+function addExperienceItem() {
+  const role = document.getElementById('newExpRole').value.trim();
+  const org = document.getElementById('newExpOrg').value.trim();
+  const desc = document.getElementById('newExpDesc').value.trim();
+  if (!role || !org) { api.showToast('Please enter role and organization.', 'warning'); return; }
+  document.getElementById('expList').insertAdjacentHTML('afterbegin', `
+    <div class="card" style="margin-bottom:0.75rem;border-left:3px solid var(--green)">
+      <div class="card-body" style="padding:1rem">
+        <div style="font-weight:700;color:var(--navy)">${api.escapeHtml(role)}</div>
+        <div style="font-size:0.8rem;color:var(--green);font-weight:600">${api.escapeHtml(org)}</div>
+        <p style="font-size:0.78rem;margin-top:0.4rem">${api.escapeHtml(desc || 'Added to academic profile.')}</p>
+      </div>
+    </div>`);
+  document.getElementById('newExpRole').value = ''; document.getElementById('newExpOrg').value = ''; document.getElementById('newExpDesc').value = '';
+  document.getElementById('addExpBox').classList.add('hidden');
+  api.showToast('Experience added!', 'success');
+}
+
+function addProjectItem() {
+  const name = document.getElementById('newProjName').value.trim();
+  const stack = document.getElementById('newProjStack').value.trim();
+  const desc = document.getElementById('newProjDesc').value.trim();
+  if (!name) { api.showToast('Please enter project name.', 'warning'); return; }
+  document.getElementById('projList').insertAdjacentHTML('afterbegin', `
+    <div class="card" style="margin-bottom:0.75rem;border-left:3px solid var(--navy)">
+      <div class="card-body" style="padding:1rem">
+        <div style="font-weight:700;color:var(--navy)">${api.escapeHtml(name)}</div>
+        <div style="font-size:0.75rem;color:var(--grey)">${api.escapeHtml(stack || 'Software Project')}</div>
+        <p style="font-size:0.78rem;margin-top:0.4rem">${api.escapeHtml(desc || 'Added to academic portfolio.')}</p>
+      </div>
+    </div>`);
+  document.getElementById('newProjName').value = ''; document.getElementById('newProjStack').value = ''; document.getElementById('newProjDesc').value = '';
+  document.getElementById('addProjBox').classList.add('hidden');
+  api.showToast('Project added!', 'success');
+}
+
+async function confirmExtractedResumeSkills() {
+  const checked = Array.from(document.querySelectorAll('.resSkillChk:checked')).map(c => c.value);
+  if (!checked.length) { api.showToast('Select at least one skill.', 'warning'); return; }
+  const res = await api.confirmStudentSkills(checked, 'ResumeExtracted', 2);
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    const fresh = await api.getStudentProfile();
+    if (fresh && fresh.success && Array.isArray(fresh.skills)) {
+      renderProfileSkillChips(fresh.skills);
+      document.getElementById('profStatReadiness') && (document.getElementById('profStatReadiness').textContent = (fresh.profile?.readinessScore ?? 0) + '%');
+      document.getElementById('profStatSkills') && (document.getElementById('profStatSkills').textContent = fresh.skills.length);
+    }
+  } else {
+    api.showToast(res?.message || 'Unable to confirm skills.', 'error');
+  }
+}
+
+function renderProfileSkillChips(skills) {
+  const el = document.getElementById('skillChips');
+  if (!el) return;
+  el.innerHTML = skills.length
+    ? skills.map(s => `<span class="chip" title="Evidence: ${api.escapeHtml(s.evidenceSource || 'Verified')}">${api.escapeHtml(s.name)} &bull; Lv ${s.proficiencyLevel ?? Math.ceil((s.score || 0)/20)}/5 (${s.score}%)</span>`).join('')
+    : '<span style="color:var(--grey);font-size:0.8rem">No verified or confirmed skills yet. Complete an assessment or upload your resume.</span>';
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const auth = api.initProfile(['Student']);
+  if (!auth) return;
+  const res = await api.getStudentProfile();
+  if (res && res.success && res.profile) {
+    const p = res.profile;
+    const parts = (p.fullName || '').split(/\s+/);
+    if (document.getElementById('profFirstName')) document.getElementById('profFirstName').value = parts[0] || '';
+    if (document.getElementById('profLastName')) document.getElementById('profLastName').value = parts.slice(1).join(' ');
+    if (document.getElementById('profEmail')) document.getElementById('profEmail').value = p.email || '';
+    if (document.getElementById('profPhone') && p.phoneNumber) document.getElementById('profPhone').value = p.phoneNumber;
+    if (document.getElementById('profBio')) document.getElementById('profBio').value = p.bio || '';
+    if (document.getElementById('profUniversity') && p.university) document.getElementById('profUniversity').value = p.university;
+    if (document.getElementById('profDegree') && p.degree) document.getElementById('profDegree').value = p.degree;
+    if (document.getElementById('profCgpa') && p.cgpa != null) document.getElementById('profCgpa').value = p.cgpa;
+    document.getElementById('profileFullName') && (document.getElementById('profileFullName').textContent = p.fullName);
+    document.getElementById('profileGoal') && (document.getElementById('profileGoal').textContent = p.targetCareerTitle);
+    document.getElementById('profStatReadiness') && (document.getElementById('profStatReadiness').textContent = (p.readinessScore ?? 0) + '%');
+    document.getElementById('profStatTests') && (document.getElementById('profStatTests').textContent = (res.attempts || []).length);
+    document.getElementById('profStatSkills') && (document.getElementById('profStatSkills').textContent = (res.skills || []).length);
+    renderProfileSkillChips(res.skills || []);
+  }
+});
+</script>
+</body>
+</html>

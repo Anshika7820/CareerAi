@@ -1,0 +1,189 @@
+@model CareerAI.Models.Assessment
+@{ ViewData["Title"] = $"Manage Questions: {Model.Title}"; }
+
+<div class="row g-4 animate-fade-up">
+    <!-- Left Column: Assessment Header & Existing Questions -->
+    <div class="col-lg-7">
+        <div class="matrix-card-hover p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge" style="background:rgba(59,130,246,0.2);color:#93C5FD">@Model.Category</span>
+                        <span class="badge" style="background:rgba(16,185,129,0.2);color:#34D399">@Model.Difficulty</span>
+                        <span class="text-secondary-custom small"><i class="fas fa-clock me-1"></i>@Model.DurationMinutes min</span>
+                    </div>
+                    <h4 class="fw-700 text-white mb-0">@Model.Title</h4>
+                    <p class="text-secondary-custom small mb-0">Role Target: @(Model.CareerRole?.Title ?? "Foundation")</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/Assessment/Take/@Model.Id" target="_blank" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-play me-1"></i>Preview Test
+                    </a>
+                    <a href="/Admin/Assessments" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Assessments
+                    </a>
+                </div>
+            </div>
+            <p class="text-secondary-custom small mb-0">@Model.Description</p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-700 text-white mb-0">Diagnostic Questions (@Model.Questions.Count)</h5>
+        </div>
+
+        @if (!Model.Questions.Any())
+        {
+            <div class="matrix-card-hover p-4 text-center text-secondary-custom">
+                <i class="fas fa-clipboard-question fs-2 mb-2"></i>
+                <p>No questions currently configured for this assessment track. Use the form on the right to add the first question.</p>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @foreach (var q in Model.Questions.OrderBy(q => q.OrderIndex))
+                {
+                    <div class="matrix-card-hover p-3" style="border-left: 3px solid var(--primary);">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-dark border border-secondary text-secondary-custom me-2">Q@(q.OrderIndex)</span>
+                                <span class="badge" style="background:rgba(108,99,255,0.2);color:var(--primary-light)">@q.QuestionType</span>
+                                <span class="badge bg-secondary ms-1">@q.Difficulty</span>
+                                <span class="badge bg-dark ms-1 text-info">@(q.Skill?.Name ?? "General")</span>
+                            </div>
+                            <form asp-action="DeleteQuestion" method="post" onsubmit="return confirm('Delete this question?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@q.Id" />
+                                <input type="hidden" name="assessmentId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <p class="text-white fw-600 mb-2">@q.QuestionText</p>
+
+                        @if (!string.IsNullOrWhiteSpace(q.CodeSnippet))
+                        {
+                            <div class="p-2 mb-2 rounded font-monospace small" style="background:#080C16;border:1px solid rgba(255,255,255,0.06);color:#38BDF8;font-size:0.75rem;max-height:120px;overflow-y:auto;">
+                                <pre class="m-0">@q.CodeSnippet</pre>
+                            </div>
+                        }
+
+                        @if (q.QuestionType == "MCQ")
+                        {
+                            <div class="row g-2">
+                                @foreach (var opt in q.Options.OrderBy(o => o.OrderIndex))
+                                {
+                                    <div class="col-md-6">
+                                        <div class="p-2 rounded small @(opt.IsCorrect ? "border border-success" : "border border-dark")" 
+                                             style="background: @(opt.IsCorrect ? "rgba(16,185,129,0.1)" : "rgba(0,0,0,0.2)"); color: @(opt.IsCorrect ? "#34D399" : "#94A3B8");">
+                                            @if (opt.IsCorrect) { <i class="fas fa-check-circle me-1 text-success"></i> }
+                                            @opt.OptionText
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Right Column: Add New Question Form -->
+    <div class="col-lg-5">
+        <div class="matrix-card-hover p-4 sticky-top" style="top: 20px;">
+            <h5 class="fw-700 text-white mb-3">
+                <i class="fas fa-plus-circle me-2 text-primary"></i>Add Diagnostic Question
+            </h5>
+
+            <form asp-action="CreateQuestion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="assessmentId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label small text-secondary-custom">Question Prompt / Problem Statement</label>
+                    <textarea name="questionText" class="form-control" rows="3" placeholder="e.g. Which of the following correctly describes ACID transaction isolation in relational databases?" required></textarea>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-secondary-custom">Question Type</label>
+                        <select name="questionType" id="qTypeSelect" class="form-select" onchange="toggleQuestionType(this.value)">
+                            <option value="MCQ" selected>MCQ (Multiple Choice)</option>
+                            <option value="CodeChallenge">Coding Challenge</option>
+                            <option value="OutputPrediction">Output Prediction</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-secondary-custom">Competency Skill</label>
+                        <select name="skillId" class="form-select">
+                            <option value="">General</option>
+                            @if (ViewBag.Skills != null)
+                            {
+                                foreach (var s in (List<CareerAI.Models.Skill>)ViewBag.Skills)
+                                {
+                                    <option value="@s.Id">@s.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small text-secondary-custom">Difficulty</label>
+                        <select name="difficulty" class="form-select">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-secondary-custom">Points</label>
+                        <input type="number" name="points" class="form-control" value="1" min="1" max="10" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small text-secondary-custom">Code Snippet (Optional starter or challenge code)</label>
+                    <textarea name="codeSnippet" class="form-control font-monospace small" rows="3" placeholder="// Starter code or code snippet to analyze..."></textarea>
+                </div>
+
+                <!-- MCQ Options Section -->
+                <div id="mcqOptionsSection">
+                    <label class="form-label small text-secondary-custom">Answer Options (Select correct one)</label>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @for (int i = 0; i < 4; i++)
+                        {
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-text bg-dark border-secondary">
+                                    <input type="radio" name="correctOptionIndex" value="@i" @(i == 0 ? "checked" : "") title="Mark as correct" />
+                                </div>
+                                <input type="text" name="options" class="form-control" placeholder="Option @(i + 1)..." @(i < 2 ? "required" : "") />
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-600">
+                    <i class="fas fa-save me-1"></i>Save Question
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function toggleQuestionType(type) {
+        const mcqSection = document.getElementById('mcqOptionsSection');
+        if (type === 'CodeChallenge') {
+            mcqSection.style.display = 'none';
+        } else {
+            mcqSection.style.display = 'block';
+        }
+    }
+</script>
+}

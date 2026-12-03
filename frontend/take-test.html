@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Take Assessment — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<style>
+.test-layout{display:grid;grid-template-columns:1fr 280px;gap:1.5rem;align-items:start}
+@media(max-width:900px){.test-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item active"><i class="fas fa-clipboard-check"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-pie"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-reader"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-friends"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h2 id="testTitle">JavaScript Fundamentals</h2>
+      <p>Answer all questions. You can flag and revisit later.</p>
+    </div>
+    <div class="topbar-right">
+      <div style="display:flex;align-items:center;gap:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.3rem 0.75rem"><i class="fas fa-clock" style="color:var(--green)"></i><span id="timer" style="font-size:1rem;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums">45:00</span></div><button class="btn btn-danger btn-sm" onclick="submitTest()"><i class="fas fa-paper-plane"></i> Submit</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <div class="test-layout">
+      <!-- Question Area -->
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+              <span class="badge badge-navy" id="qBadge">Question 1 of 10</span>
+              <div style="display:flex;gap:0.5rem">
+                <button class="btn btn-outline btn-sm" onclick="flagQuestion()" id="flagBtn"><i class="fas fa-flag"></i> Flag</button>
+                <button class="btn btn-ghost btn-sm" onclick="clearAnswer()"><i class="fas fa-times"></i> Clear</button>
+              </div>
+            </div>
+            <div id="questionText" style="font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:1.5rem;line-height:1.6"></div>
+            <div id="optionsArea"></div>
+
+            <!-- Code Editor (shows for coding questions) -->
+            <div id="codeSection" class="hidden" style="margin-top:1.25rem">
+              <div class="code-wrap">
+                <div class="code-header">
+                  <div style="display:flex;align-items:center;gap:0.5rem">
+                    <div class="code-dots"><span style="background:#FF5F57"></span><span style="background:#FEBC2E"></span><span style="background:#28C840"></span></div>
+                    <span style="font-size:0.75rem;color:#94A3B8;margin-left:0.5rem">JavaScript</span>
+                  </div>
+                  <button class="btn btn-sm" style="background:var(--green);color:#fff;border:none;padding:0.2rem 0.6rem;font-size:0.72rem" onclick="runCode()"><i class="fas fa-play"></i> Run</button>
+                </div>
+                <textarea class="code-editor" id="codeEditor" placeholder="// Write your solution here..."></textarea>
+                <div class="code-terminal" id="codeOutput">// Output will appear here after running...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <button class="btn btn-outline" onclick="prevQ()" id="prevBtn"><i class="fas fa-arrow-left"></i> Previous</button>
+          <span style="font-size:0.82rem;color:var(--grey)" id="progressText">1 / 10 answered</span>
+          <button class="btn btn-primary" onclick="nextQ()" id="nextBtn">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Sidebar Panel -->
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-header-bar"><h4>Question Palette</h4></div>
+          <div class="card-body">
+            <div class="q-palette" id="qPalette"></div>
+            <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.4rem;font-size:0.73rem">
+              <div style="display:flex;align-items:center;gap:0.5rem"><span class="q-num answered" style="width:16px;height:16px;font-size:0.6rem"></span> Answered</div>
+              <div style="display:flex;align-items:center;gap:0.5rem"><span class="q-num flagged" style="width:16px;height:16px;font-size:0.6rem"></span> Flagged</div>
+              <div style="display:flex;align-items:center;gap:0.5rem"><span class="q-num active" style="width:16px;height:16px;font-size:0.6rem"></span> Current</div>
+              <div style="display:flex;align-items:center;gap:0.5rem"><span class="q-num" style="width:16px;height:16px;font-size:0.6rem"></span> Not Visited</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-bar"><h4>Test Info</h4></div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">Total Questions</span><span class="info-value" id="infoTotalQ">10</span></div>
+            <div class="info-row"><span class="info-label">Time Limit</span><span class="info-value" id="infoDuration">25 min</span></div>
+            <div class="info-row"><span class="info-label">Question Format</span><span class="info-value">Subject MCQs</span></div>
+            <div class="info-row"><span class="info-label">Negative Marking</span><span class="info-value">None</span></div>
+            <button class="btn btn-danger btn-block btn-sm" style="margin-top:0.75rem" onclick="submitTest()"><i class="fas fa-paper-plane"></i> Submit Test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-overlay hidden" id="resultModal">
+  <div class="modal-box" style="max-width:420px;text-align:center">
+    <div style="width:64px;height:64px;border-radius:50%;background:#EAF4EE;color:var(--green);font-size:1.6rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem"><i class="fas fa-check"></i></div>
+    <h4 style="margin-bottom:0.25rem">Assessment Submitted!</h4>
+    <p>Here's your performance summary:</p>
+    <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:0.75rem;margin:1.25rem 0">
+      <div class="stat-card"><div class="stat-label">Score</div><div class="stat-value green" id="resScore">80%</div></div>
+      <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-value" id="resCorrect">8/10</div></div>
+    </div>
+    <div style="display:flex;gap:0.6rem">
+      <a href="skill-gap.html" class="btn btn-primary" style="flex:1"><i class="fas fa-chart-bar"></i> View Skill Gap</a>
+      <a href="assessments.html" class="btn btn-outline" style="flex:1"><i class="fas fa-list"></i> All Tests</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const parsedTestId = parseInt(urlParams.get('id') || '1', 10) || 1;
+
+let assessmentMeta = { id: parsedTestId, title: 'Subject Diagnostic Assessment', durationMinutes: 25 };
+let questions = [];
+let cur = 0, answers = [], flagged = [];
+let totalSec = 25 * 60, timerInterval;
+
+function renderQ() {
+  if (!questions.length) {
+    document.getElementById('questionText').textContent = 'Loading subject-specific questions...';
+    return;
+  }
+  const q = questions[cur];
+  document.getElementById('qBadge').textContent = `Question ${cur + 1} of ${questions.length}`;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressText').textContent = `${answers.filter(a => a !== null).length} / ${questions.length} answered`;
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').textContent = cur === questions.length - 1 ? 'Submit' : 'Next ';
+  document.getElementById('flagBtn').innerHTML = flagged[cur] ? '<i class="fas fa-flag" style="color:#D97706"></i> Unflag' : '<i class="fas fa-flag"></i> Flag';
+
+  const oa = document.getElementById('optionsArea');
+  const cs = document.getElementById('codeSection');
+  cs.classList.add('hidden');
+  oa.innerHTML = (q.options || []).map((o, i) => {
+    const optId = o.id ?? i;
+    const isSel = answers[cur] === optId;
+    return `<div class="option ${isSel ? 'selected' : ''}" onclick="selectOption(${optId})">
+      <input type="radio" name="opt" ${isSel ? 'checked' : ''} style="pointer-events:none">
+      <span style="font-size:0.88rem;color:var(--charcoal)">${api.escapeHtml(o.optionText || o.text || o)}</span>
+    </div>`;
+  }).join('');
+
+  const pal = document.getElementById('qPalette');
+  pal.innerHTML = questions.map((_, i) => `
+    <div class="q-num ${i === cur ? 'active' : answers[i] !== null ? 'answered' : flagged[i] ? 'flagged' : ''}" onclick="goQ(${i})">${i + 1}</div>`).join('');
+}
+
+function selectOption(optId) { answers[cur] = optId; renderQ(); }
+function goQ(i) { cur = i; renderQ(); }
+function prevQ() { if (cur > 0) { cur--; renderQ(); } }
+function nextQ() { if (cur === questions.length - 1) { submitTest(); return; } cur++; renderQ(); }
+function flagQuestion() {
+  flagged[cur] = !flagged[cur];
+  renderQ();
+  api.showToast(flagged[cur] ? 'Question flagged for review' : 'Flag removed', 'success');
+}
+function clearAnswer() { answers[cur] = null; renderQ(); }
+
+async function submitTest() {
+  clearInterval(timerInterval);
+  const payload = {
+    assessmentId: parsedTestId,
+    answers: questions.map((q, i) => ({
+      questionId: q.id,
+      selectedOptionId: answers[i] !== null ? answers[i] : null
+    }))
+  };
+
+  const res = await api.submitQuickAssessment(payload);
+  if (res && res.success) {
+    const total = res.totalQuestions || questions.length || 10;
+    const correct = res.correctCount ?? 0;
+    const pct = res.percentageScore ?? 0;
+    document.getElementById('resScore').textContent = pct + '%';
+    document.getElementById('resCorrect').textContent = `${correct}/${total}`;
+    document.getElementById('resultModal').classList.remove('hidden');
+    api.showToast('Assessment graded & skill gap updated!', 'success');
+    await api.refreshNotifications();
+  } else {
+    api.showToast(res?.message || 'Unable to submit assessment.', 'error');
+  }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    totalSec--;
+    if (totalSec <= 0) { clearInterval(timerInterval); submitTest(); return; }
+    const m = Math.floor(totalSec / 60), s = totalSec % 60;
+    document.getElementById('timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (totalSec <= 300) document.getElementById('timer').style.color = '#DC2626';
+  }, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  api.initProfile(['Student']);
+  const res = await api.getAssessmentQuestions(parsedTestId);
+  if (res && res.success && Array.isArray(res.questions) && res.questions.length) {
+    assessmentMeta = res.assessment || assessmentMeta;
+    questions = res.questions;
+    answers = new Array(questions.length).fill(null);
+    flagged = new Array(questions.length).fill(false);
+    totalSec = (assessmentMeta.durationMinutes || 25) * 60;
+
+    document.getElementById('testTitle').textContent = assessmentMeta.title || 'Diagnostic Assessment';
+    document.getElementById('infoTotalQ').textContent = String(questions.length);
+    document.getElementById('infoDuration').textContent = `${assessmentMeta.durationMinutes || 25} min`;
+    document.getElementById('timer').textContent = `${String(assessmentMeta.durationMinutes || 25).padStart(2, '0')}:00`;
+    renderQ();
+    startTimer();
+  } else {
+    document.getElementById('questionText').textContent = 'Unable to load questions for this subject assessment.';
+    api.showToast(res?.message || 'Could not load subject questions.', 'error');
+  }
+});
+</script>
+
+</body>
+</html>

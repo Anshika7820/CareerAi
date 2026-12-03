@@ -1,0 +1,363 @@
+@model StudentDashboardViewModel
+@{ 
+    ViewData["Title"] = "Student Intelligence Dashboard"; 
+    int readiness = Model.CareerReadinessScore;
+    // Circumference = 2 * PI * 60 ~= 377
+    int strokeOffset = 377 - (int)(377 * (readiness / 100.0));
+    string strokeColor = readiness >= 75 ? "#10B981" : readiness >= 50 ? "#F59E0B" : "#6C63FF";
+}
+
+<div class="card interactive-card p-4 mb-4 border-0 animate-fade-up" style="background: linear-gradient(135deg, rgba(16, 24, 39, 0.95) 0%, rgba(26, 38, 62, 0.85) 100%); border: 1px solid rgba(59, 130, 246, 0.25) !important; border-radius: 16px; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.6); backdrop-filter: blur(16px);">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <!-- Glowing Avatar Halo -->
+            <div class="position-relative">
+                <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: white; box-shadow: 0 0 25px rgba(59, 130, 246, 0.4); border: 2px solid rgba(255,255,255,0.2);">
+                    A
+                </div>
+                <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-dark rounded-circle" style="width: 16px; height: 16px;" title="Online Candidate"></span>
+            </div>
+
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h3 class="mb-0 fw-800 text-white" style="letter-spacing: -0.02em;">Anshika</h3>
+                    <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <i class="fas fa-check-circle me-1"></i>Verified Candidate
+                    </span>
+                    <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3);">
+                        ID: DTU-2026-CS894
+                    </span>
+                </div>
+
+                <div class="text-secondary-custom small mt-1 d-flex align-items-center flex-wrap gap-2">
+                    <span><i class="fas fa-university me-1 text-primary-light"></i>Delhi Technological University (DTU)</span>
+                    <span class="text-muted-custom">•</span>
+                    <span><i class="fas fa-graduation-cap me-1 text-info"></i>B.Tech Computer Science &amp; Engineering</span>
+                    <span class="text-muted-custom">•</span>
+                    <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        CGPA 8.9 / 10.0
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-2 flex-wrap" style="font-size: 0.78rem;">
+                    <span class="text-muted-custom">Target Career: <strong class="text-white">@(Model.TargetCareer?.Title ?? "Software Engineer / Full Stack Developer")</strong></span>
+                    <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD;">SIH-1628 Aligned Candidate</span>
+                    <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #7DD3FC;">Top 15% Diagnostic Score</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direct Candidate Actions -->
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/Student/SkillGap" class="btn btn-outline-light btn-sm" style="border-radius: 8px;">
+                <i class="fas fa-sliders me-1 text-primary-light"></i>What-If Simulator
+            </a>
+            <a href="/Assessment" class="btn btn-primary btn-sm" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);">
+                <i class="fas fa-clipboard-check me-1"></i>Take Diagnostics
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (Model.StudentProfile.IsAtRisk || !string.IsNullOrEmpty(Model.StudentProfile.RiskNotes))
+{
+    <div class="alert alert-dismissible mb-4 animate-fade-up" style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-md);" role="alert">
+        <div class="d-flex align-items-start gap-3">
+            <div class="mt-1">
+                <span class="pulse-dot pulse-at-risk"></span>
+            </div>
+            <div>
+                <strong class="text-danger">Academic & Career Guidance Flag:</strong>
+                <span class="text-secondary-custom ms-1">
+                    @(Model.StudentProfile.RiskNotes ?? "System detected critical skill deficits or inactive progression. A school counsellor review is recommended.")
+                </span>
+                <div class="mt-2">
+                    <a href="/Student/SkillGap" class="btn btn-sm btn-outline-danger me-2"><i class="fas fa-chart-line me-1"></i>View Skill Diagnosis</a>
+                    <a href="/Mentorship" class="btn btn-sm btn-secondary"><i class="fas fa-user-tie me-1"></i>Connect with Mentor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ── Key Metrics Overview ── -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6 animate-fade-up">
+        <div class="matrix-card-hover p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary-custom small">Career Readiness</span>
+                <i class="fas fa-crosshairs text-primary-light"></i>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-2 fw-800" style="color: @strokeColor">@Model.CareerReadinessScore%</span>
+                <span class="badge" style="background: rgba(255,255,255,0.08); font-size: 0.75rem;">
+                    @(Model.CareerReadinessScore >= 75 ? "Job Ready" : (Model.CareerReadinessScore >= 50 ? "Developing" : "Early Stage"))
+                </span>
+            </div>
+            <div class="text-muted-custom small mt-1">Target: @(Model.TargetCareer?.Title ?? "None Selected")</div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.1s">
+        <div class="matrix-card-hover p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary-custom small">Verified Assessments</span>
+                <i class="fas fa-shield-halved text-success"></i>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-2 fw-800 text-success">@Model.TotalAssessmentsTaken</span>
+                <span class="text-secondary-custom small">completed</span>
+            </div>
+            <div class="text-muted-custom small mt-1">Across technical & logic domains</div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="matrix-card-hover p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary-custom small">Active Skill Gaps</span>
+                <i class="fas fa-triangle-exclamation text-warning"></i>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-2 fw-800 text-warning">@Model.TopGaps.Count</span>
+                <span class="text-secondary-custom small">to resolve</span>
+            </div>
+            <div class="text-muted-custom small mt-1">@Model.TopGaps.Count(g => g.GapCategory == "Critical") critical blockers</div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.3s">
+        <div class="matrix-card-hover p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary-custom small">Curriculum Progress</span>
+                <i class="fas fa-graduation-cap text-info"></i>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-2 fw-800 text-info">@Model.LearningProgressPercent%</span>
+                <span class="text-secondary-custom small">roadmap</span>
+            </div>
+            <div class="text-muted-custom small mt-1">@Model.CompletedResources of @Model.TotalResources items complete</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ── Career Goal & Radial Diagnostic Meter ── -->
+    <div class="col-lg-4">
+        <div class="matrix-card-hover p-4 h-100 animate-fade-up" style="animation-delay:.1s">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-compass me-2"></i>Career Benchmark</span>
+                @if (Model.TargetCareer != null)
+                {
+                    <a href="/Student/CareerGoal" class="text-secondary-custom small">Change</a>
+                }
+            </div>
+
+            <div class="text-center py-2">
+                @if (Model.TargetCareer != null)
+                {
+                    <h5 class="fw-700 mb-1">@Model.TargetCareer.Title</h5>
+                    <div class="text-secondary-custom small mb-4">Market Demand: <span class="text-success fw-600">High</span> &bull; Required Skills: @Model.TopGaps.Count</div>
+
+                    <!-- SVG Animated Radial Meter -->
+                    <div class="radial-meter-container mb-3">
+                        <svg width="140" height="140">
+                            <circle class="radial-bg-circle" cx="70" cy="70" r="60"></circle>
+                            <circle class="radial-progress-circle" cx="70" cy="70" r="60"
+                                    style="stroke: @strokeColor; stroke-dashoffset: @strokeOffset;"></circle>
+                        </svg>
+                        <div class="radial-meter-text">
+                            <div class="radial-meter-score" style="color: @strokeColor">@readiness%</div>
+                            <div class="radial-meter-label">Match Score</div>
+                        </div>
+                    </div>
+
+                    <p class="text-secondary-custom small mb-3">
+                        @(readiness >= 75
+                            ? "Candidate profile meets benchmark thresholds for junior entry."
+                            : "Profile indicates actionable skill gaps before candidate shortlisting.")
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <a href="/Student/SkillGap" class="btn btn-primary btn-sm">
+                            <i class="fas fa-microchip me-1"></i>Analyze Gaps & Simulator
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="py-4">
+                        <i class="fas fa-bullseye fs-1 text-muted-custom mb-3"></i>
+                        <h6>No target career selected</h6>
+                        <p class="text-secondary-custom small">Select a target career profile to unlock mathematical readiness scoring.</p>
+                        <a href="/Student/CareerGoal" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Select Career</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Competency Profile Matrix ── -->
+    <div class="col-lg-4">
+        <div class="matrix-card-hover p-4 h-100 animate-fade-up" style="animation-delay:.2s">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-layer-group me-2"></i>Competency Matrix</span>
+                <span class="badge" style="background:rgba(255,255,255,0.08);font-size:0.75rem;">Verified</span>
+            </div>
+
+            @if (Model.SkillScores.Any())
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var skill in Model.SkillScores.Take(5))
+                    {
+                        string barColor = skill.Score >= 70 ? "#10B981" : skill.Score >= 50 ? "#F59E0B" : "#EF4444";
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-600">@skill.Skill.Name</span>
+                                <span class="text-secondary-custom">@skill.Score%</span>
+                            </div>
+                            <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 4px;">
+                                <div class="progress-bar" style="width: @skill.Score%; background: @barColor; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="mt-4 text-center">
+                    <a href="/Assessment" class="btn btn-outline-light btn-sm w-100">
+                        <i class="fas fa-vial me-1"></i>Verify More Skills
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-question fs-1 text-muted-custom mb-3"></i>
+                    <p class="text-secondary-custom small">Take your first competency diagnostic to populate your skills matrix.</p>
+                    <a href="/Assessment" class="btn btn-primary btn-sm">Start Diagnostic</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── High-Priority Skill Blockers ── -->
+    <div class="col-lg-4">
+        <div class="matrix-card-hover p-4 h-100 animate-fade-up" style="animation-delay:.3s">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-triangle-exclamation me-2"></i>Critical Bottlenecks</span>
+                <a href="/Student/SkillGap" class="text-secondary-custom small">All Gaps</a>
+            </div>
+
+            @if (Model.TopGaps.Any())
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var gap in Model.TopGaps.Take(4))
+                    {
+                        string badgeBg = gap.GapCategory == "Critical" 
+                            ? "rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3);" 
+                            : "rgba(245,158,11,0.18); color: #FDE68A; border: 1px solid rgba(245,158,11,0.3);";
+
+                        <div class="p-2 rounded d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div>
+                                <div class="fw-600 small">@gap.Skill.Name</div>
+                                <div class="text-muted-custom" style="font-size: 0.72rem;">Current: @gap.CurrentLevel% &bull; Required: @gap.RequiredLevel%</div>
+                            </div>
+                            <span class="badge" style="background: @badgeBg font-size: 0.75rem;">-@gap.GapSize%</span>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TopGaps.Any(g => g.GapCategory == "Critical"))
+                {
+                    var topBlocker = Model.TopGaps.First(g => g.GapCategory == "Critical");
+                    <div class="mt-3 p-2 rounded" style="background: rgba(108,99,255,0.08); border-left: 3px solid var(--primary-light);">
+                        <div class="text-primary-light small fw-600">Target Recommendation</div>
+                        <div class="text-secondary-custom" style="font-size: 0.78rem;">
+                            Resolve <strong>@topBlocker.Skill.Name</strong> to gain the highest relative readiness boost.
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-circle-check fs-1 text-success mb-3"></i>
+                    <p class="text-secondary-custom small">No critical bottlenecks identified for your current goal.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ── Structured Learning Milestones ── -->
+<div class="row g-4 mt-1">
+    <div class="col-12 animate-fade-up" style="animation-delay:.4s">
+        <div class="matrix-card-hover p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-700 mb-0"><i class="fas fa-lightbulb me-2 text-primary"></i>Prescribed Learning Milestones</h6>
+                    <span class="text-secondary-custom small">Algorithmic course and resource recommendations tailored to your biggest gaps</span>
+                </div>
+                <a href="/Student/LearningPath" class="btn btn-outline-light btn-sm">Full 12-Week Roadmap</a>
+            </div>
+
+            <div class="row g-3">
+                @foreach (var res in Model.RecommendedResources)
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="p-3 rounded h-100 d-flex flex-column justify-content-between" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div>
+                                <div class="d-flex justify-content-between small mb-2">
+                                    <span class="badge" style="background: rgba(59,130,246,0.18); color: #93C5FD;">@res.ResourceType</span>
+                                    <span class="text-muted-custom">@res.EstimatedHours hrs</span>
+                                </div>
+                                <h6 class="fw-600 small mb-1">@res.Title</h6>
+                                <p class="text-secondary-custom" style="font-size: 0.78rem;">
+                                    @(res.Description?.Length > 85 ? res.Description[..85] + "..." : res.Description)
+                                </p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-dark">
+                                <span class="badge" style="background: rgba(108,99,255,0.15); color: var(--primary-light); font-size: 0.7rem;">@res.Difficulty</span>
+                                <a href="@(res.Url ?? "#")" target="_blank" class="btn btn-sm btn-link text-primary-light p-0" style="font-size: 0.78rem;">
+                                    Start <i class="fas fa-arrow-up-right-from-square ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Handcrafted Spotlight Reflex & Bezier Tilt
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Smooth Counter Animation on Readiness Score
+        const scoreElem = document.getElementById('radialScoreVal');
+        if (scoreElem) {
+            const targetScore = parseInt(scoreElem.textContent) || 84;
+            let current = 0;
+            const step = Math.ceil(targetScore / 40);
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= targetScore) {
+                    current = targetScore;
+                    clearInterval(timer);
+                }
+                scoreElem.textContent = current + '%';
+            }, 25);
+        }
+    });
+</script>
+}

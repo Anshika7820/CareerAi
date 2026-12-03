@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Work Plan â€” CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<style>
+.day-strip{display:flex;gap:0.4rem;overflow-x:auto;max-width:100%;width:100%;padding-bottom:0.5rem;margin-bottom:0.5rem}
+.day-pill{
+  min-width:58px;padding:0.42rem 0.5rem;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:#FFFFFF;cursor:pointer;text-align:center;
+  transition:var(--transition);flex-shrink:0;
+}
+.day-pill:hover:not(.locked){border-color:var(--navy);background:var(--navy-subtle)}
+.day-pill.active{border-color:var(--navy);background:var(--navy);color:#FFFFFF}
+.day-pill.done{border-color:#C6E7D2;background:var(--green-subtle);color:var(--green-dark)}
+.day-pill.done.active{background:var(--green);color:#FFFFFF;border-color:var(--green)}
+.day-pill.locked{opacity:0.55;cursor:not-allowed;background:var(--bg)}
+.task-row{
+  border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;
+  background:#FFFFFF;margin-bottom:0.85rem;transition:var(--transition);
+}
+.task-row:hover{border-color:var(--border-strong);box-shadow:var(--shadow-sm)}
+.task-row.done{border-left:4px solid var(--green);background:#FAFCFB}
+.task-row.revision{border-left:4px solid var(--amber);background:#FFFBEB}
+</style>
+</head>
+<body>
+<div class="app-container">
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon"><i class="fas fa-route"></i></div>
+    <div class="sidebar-logo-text">CareerPath<span class="sub">Student Portal</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Academic Workspace</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item active"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Diagnostic &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-check"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-pie"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-map-marked-alt"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-reader"></i> Courses</a>
+    <div class="sidebar-section">Guidance &amp; Network</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-friends"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h2 id="planTitleHeading">Your 30-Day Work Plan</h2>
+      <p id="planSubtitle">Complete today's tasks, carry forward any pending work, and unlock the next day</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="regeneratePlan()"><i class="fas fa-sync-alt"></i> Regenerate Plan</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Student</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head"><strong id="dropName">User</strong><small id="dropEmail">user@careerai.com</small></div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Top Progress Stats -->
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card">
+        <div class="stat-label">Current Active Day</div>
+        <div class="stat-value" id="statDay">Day 1 of 30</div>
+        <div class="stat-sub" id="statCareerTag">Full Stack Developer</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overall Work Plan Progress</div>
+        <div class="stat-value green" id="statOverallPct">0%</div>
+        <div class="progress-bar mt-1"><div class="progress-fill" id="statOverallBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Tasks Completed</div>
+        <div class="stat-value" id="statTodayTasks">0 / 4</div>
+        <div class="stat-sub" id="statEstTime">Estimated time: 2 hours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plan Status</div>
+        <div class="stat-value green" style="font-size:1.35rem;margin-top:0.25rem" id="statPlanStatus">Active</div>
+        <div class="stat-sub">Reschedule &amp; carry-forward enabled</div>
+      </div>
+    </div>
+
+    <!-- 30-Day Pill Strip -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-header-bar">
+        <div><h4>30-Day Schedule</h4><p>Click any unlocked day to inspect tasks; future days unlock sequentially</p></div>
+        <div style="display:flex;gap:0.6rem;font-size:0.75rem;color:var(--grey)">
+          <span><i class="fas fa-check-circle" style="color:var(--green)"></i> Done</span>
+          <span><i class="fas fa-circle" style="color:var(--navy)"></i> Active</span>
+          <span><i class="fas fa-lock"></i> Locked</span>
+        </div>
+      </div>
+      <div class="card-body" style="padding:1rem 1.25rem 0.75rem">
+        <div class="day-strip" id="dayStrip"></div>
+      </div>
+    </div>
+
+    <!-- Active Day Tasks + Next Day Action -->
+    <div class="card">
+      <div class="card-header-bar" style="flex-wrap:wrap;gap:1rem">
+        <div>
+          <h4 id="dayHeading">Day 1 â€“ Loading...</h4>
+          <p id="dayObjective">Loading learning objective...</p>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center">
+          <span class="badge badge-navy" id="dayStatusBadge">Available</span>
+          <button id="moveNextBtn" class="btn btn-green btn-sm" onclick="handleMoveNextDay()">
+            <i class="fas fa-forward"></i> Complete Today &amp; Move to Next Day
+          </button>
+        </div>
+      </div>
+      <div class="card-body" id="dayTasksContainer">
+        <div style="text-align:center;padding:2rem;color:var(--grey)">Loading tasks...</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Project / Evidence Submission Modal -->
+<div class="modal-overlay hidden" id="submitModal">
+  <div class="modal-box" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem">
+      <div>
+        <h4>Submit Task / Project Evidence</h4>
+        <p id="subTaskTitle" style="margin:0;font-size:0.82rem;color:var(--grey)">Task title</p>
+      </div>
+      <button type="button" onclick="closeSubmitModal()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--grey)"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="confirmTaskSubmission(event)">
+      <div class="form-group">
+        <label class="form-label">GitHub Repo / Assignment URL</label>
+        <input type="url" id="subUrl" class="form-control" placeholder="https://github.com/username/project" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Completion Notes for Mentor Review</label>
+        <textarea id="subNotes" class="form-control" rows="3" placeholder="Summarize what you built or learned..."></textarea>
+      </div>
+      <div style="display:flex;gap:0.6rem">
+        <button type="submit" class="btn btn-primary" style="flex:1"><i class="fas fa-paper-plane"></i> Submit for Review</button>
+        <button type="button" onclick="closeSubmitModal()" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let currentPlan = null;
+let selectedDayNumber = 1;
+let submittingTaskId = null;
+
+function renderPlan() {
+  if (!currentPlan) return;
+  document.getElementById('planTitleHeading').textContent = currentPlan.title;
+  document.getElementById('statDay').textContent = `Day ${currentPlan.currentDay} of ${currentPlan.totalDays}`;
+  document.getElementById('statCareerTag').textContent = currentPlan.careerTitle;
+  document.getElementById('statOverallPct').textContent = `${currentPlan.overallProgress}%`;
+  document.getElementById('statOverallBar').style.width = `${currentPlan.overallProgress}%`;
+  document.getElementById('statPlanStatus').textContent = currentPlan.status;
+
+  // Render Day Strip
+  const strip = document.getElementById('dayStrip');
+  strip.innerHTML = (currentPlan.days || []).map(d => {
+    const isLocked = d.status === 'Locked';
+    const isDone = d.status === 'Completed';
+    const isActive = d.dayNumber === selectedDayNumber;
+    const cls = `day-pill ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''} ${isActive ? 'active' : ''}`;
+    const ico = isDone ? '<i class="fas fa-check-circle"></i>' : isLocked ? '<i class="fas fa-lock"></i>' : '<i class="fas fa-play-circle"></i>';
+    return `<div class="${cls}" onclick="${isLocked ? "api.showToast('Complete or move past Day " + currentPlan.currentDay + " to unlock Day " + d.dayNumber + "','warning')" : `selectDay(${d.dayNumber})`}">
+      <div style="font-size:0.72rem;font-weight:700">Day ${d.dayNumber}</div>
+      <div style="font-size:0.68rem;margin-top:2px">${ico} ${d.tasksCompleted}/${d.tasksTotal}</div>
+    </div>`;
+  }).join('');
+
+  const day = currentPlan.days.find(d => d.dayNumber === selectedDayNumber) || currentPlan.days[0];
+  if (!day) return;
+
+  document.getElementById('statTodayTasks').textContent = `${day.tasksCompleted} / ${day.tasksTotal}`;
+  document.getElementById('statEstTime').textContent = `Estimated time: ${(day.estimatedMinutes / 60).toFixed(1)} hours (${day.estimatedMinutes} min)`;
+  document.getElementById('dayHeading').textContent = day.title;
+  document.getElementById('dayObjective').textContent = day.objective || '';
+
+  const badge = document.getElementById('dayStatusBadge');
+  badge.textContent = day.status;
+  badge.className = `badge ${day.status === 'Completed' ? 'badge-green' : day.status === 'Locked' ? 'badge-grey' : 'badge-navy'}`;
+
+  const nextBtn = document.getElementById('moveNextBtn');
+  if (day.dayNumber === currentPlan.currentDay && currentPlan.status !== 'Completed') {
+    nextBtn.classList.remove('hidden');
+  } else {
+    nextBtn.classList.add('hidden');
+  }
+
+  const container = document.getElementById('dayTasksContainer');
+  container.innerHTML = (day.tasks || []).map(t => {
+    const isDone = t.status === 'Approved' || t.status === 'Submitted' || t.status === 'Skipped' || t.status === 'Rescheduled';
+    const isRev = t.status === 'Needs Revision';
+    const statusBadgeClass = t.status === 'Approved' ? 'badge-green'
+      : t.status === 'Submitted' ? 'badge-navy'
+      : t.status === 'Needs Revision' ? 'badge-amber'
+      : t.status === 'Skipped' || t.status === 'Rescheduled' ? 'badge-grey'
+      : 'badge-navy';
+    const priClass = t.priority === 'High' ? 'badge-red' : t.priority === 'Medium' ? 'badge-amber' : 'badge-grey';
+
+    return `
+      <div class="task-row ${isDone ? 'done' : ''} ${isRev ? 'revision' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem">
+              <strong style="font-size:0.95rem;color:var(--navy)">${t.title}</strong>
+              <span class="badge ${statusBadgeClass}">${t.status}</span>
+              <span class="badge ${priClass}">${t.priority}</span>
+              <span class="badge badge-grey"><i class="fas fa-clock"></i> ${t.estimatedMinutes} min</span>
+            </div>
+            <p style="font-size:0.8rem;margin:0 0 0.5rem">${t.description || ''}</p>
+            ${t.submissionUrl ? `<div style="font-size:0.75rem;color:var(--green);margin-bottom:0.35rem"><i class="fas fa-link"></i> Submitted: <a href="${t.submissionUrl}" target="_blank" style="text-decoration:underline">${t.submissionUrl}</a></div>` : ''}
+            ${t.mentorFeedback ? `<div style="font-size:0.78rem;padding:0.45rem 0.65rem;background:var(--amber-subtle);border-radius:4px;color:var(--navy);margin-top:0.35rem"><strong>Mentor Feedback:</strong> ${t.mentorFeedback}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center">
+            ${t.resourceUrl ? `<a href="${t.resourceUrl}" ${t.resourceUrl.startsWith('http') ? 'target="_blank"' : ''} class="btn btn-outline btn-sm"><i class="fas fa-external-link-alt"></i> ${t.resourceTitle || 'Resource'}</a>` : ''}
+            ${t.status === 'Available' ? `<button class="btn btn-outline btn-sm" onclick="setTaskStatus(${t.id}, 'In Progress')"><i class="fas fa-play"></i> Start</button>` : ''}
+            ${t.status !== 'Approved' && t.status !== 'Locked' ? (t.requiresSubmission
+              ? `<button class="btn btn-primary btn-sm" onclick="openSubmitModal(${t.id}, '${t.title.replace(/'/g, "\\'")}')"><i class="fas fa-upload"></i> Submit Work</button>`
+              : `<button class="btn btn-green btn-sm" onclick="setTaskStatus(${t.id}, 'Approved')"><i class="fas fa-check"></i> Mark Complete</button>`) : ''}
+            ${t.status === 'Available' || t.status === 'In Progress' || t.status === 'Needs Revision'
+              ? `<button class="btn btn-ghost btn-sm" onclick="setTaskStatus(${t.id}, 'Rescheduled')" title="Carry forward to next day"><i class="fas fa-share"></i> Carry Forward</button>
+                 <button class="btn btn-ghost btn-sm" onclick="setTaskStatus(${t.id}, 'Skipped')" title="Skip task"><i class="fas fa-step-forward"></i> Skip</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function selectDay(dayNum) {
+  selectedDayNumber = dayNum;
+  renderPlan();
+}
+
+async function setTaskStatus(taskId, status) {
+  const res = await api.updateWorkPlanTaskStatus(taskId, { status });
+  if (res && res.success) {
+    currentPlan = res.plan;
+    api.showToast(res.message, 'success');
+    renderPlan();
+  } else {
+    api.showToast(res?.message || 'Unable to update task.', 'error');
+  }
+}
+
+function openSubmitModal(taskId, title) {
+  submittingTaskId = taskId;
+  document.getElementById('subTaskTitle').textContent = title;
+  document.getElementById('subUrl').value = '';
+  document.getElementById('subNotes').value = '';
+  document.getElementById('submitModal').classList.remove('hidden');
+}
+
+function closeSubmitModal() {
+  document.getElementById('submitModal').classList.add('hidden');
+}
+
+async function confirmTaskSubmission(e) {
+  e.preventDefault();
+  const res = await api.updateWorkPlanTaskStatus(submittingTaskId, {
+    status: 'Submitted',
+    submissionUrl: document.getElementById('subUrl').value.trim(),
+    submissionNotes: document.getElementById('subNotes').value.trim()
+  });
+  closeSubmitModal();
+  if (res && res.success) {
+    currentPlan = res.plan;
+    api.showToast('Submission saved for Mentor review!', 'success');
+    renderPlan();
+  } else {
+    api.showToast('Submission failed.', 'error');
+  }
+}
+
+async function handleMoveNextDay() {
+  const btn = document.getElementById('moveNextBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Unlocking Next Day...';
+  const res = await api.moveToNextWorkPlanDay();
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-forward"></i> Complete Today &amp; Move to Next Day';
+
+  if (res && res.success) {
+    currentPlan = res.plan;
+    selectedDayNumber = currentPlan.currentDay;
+    api.showToast(res.message, 'success');
+    renderPlan();
+    await api.refreshNotifications();
+  } else {
+    api.showToast(res?.message || 'Could not advance day.', 'error');
+  }
+}
+
+async function regeneratePlan() {
+  const res = await api.generateWorkPlan(null, 2);
+  if (res && res.success) {
+    currentPlan = res.plan;
+    selectedDayNumber = 1;
+    api.showToast(res.message, 'success');
+    renderPlan();
+    await api.refreshNotifications();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const user = api.initProfile(['Student']);
+  if (!user) return;
+  const res = await api.getCurrentWorkPlan();
+  if (res && res.success) {
+    currentPlan = res.plan;
+    selectedDayNumber = currentPlan.currentDay || 1;
+    renderPlan();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessments — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item active"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Assessments</h2><p>Diagnostic tests to evaluate your skills</p></div>
+    <div class="topbar-right">
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value green" id="statCompleted">0</div><div class="stat-sub">Tests taken</div></div>
+      <div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-value" id="statAvgScore">--</div><div class="stat-sub">Across completed tests</div></div>
+      <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="statPending">0</div><div class="stat-sub">Tests remaining</div></div>
+      <div class="stat-card"><div class="stat-label">Subject Banks</div><div class="stat-value" id="statTotalTests">0</div><div class="stat-sub">10 MCQs each</div></div>
+    </div>
+
+    <!-- Filter -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem">
+      <div class="pills" id="filterPills">
+        <button class="pill active" onclick="filterTests('all',this)">All</button>
+        <button class="pill" onclick="filterTests('technical',this)">Technical</button>
+        <button class="pill" onclick="filterTests('aptitude',this)">Aptitude</button>
+        <button class="pill" onclick="filterTests('personality',this)">Personality</button>
+        <button class="pill" onclick="filterTests('completed',this)">Completed</button>
+        <button class="pill" onclick="filterTests('pending',this)">Pending</button>
+      </div>
+      <input type="search" class="form-control" placeholder="Search assessments..." style="width:220px" oninput="searchTests(this.value)">
+    </div>
+
+    <!-- Tests Grid -->
+    <div class="grid-3" id="testGrid"></div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let tests = [];
+let currentFilter = 'all';
+
+function renderTests(list) {
+  const g = document.getElementById('testGrid');
+  if (!list.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--grey)"><i class="fas fa-search" style="font-size:2rem;margin-bottom:1rem;display:block"></i>No assessments found.</div>';
+    return;
+  }
+  g.innerHTML = list.map(t => `
+    <div class="test-card" data-cat="${t.category}" data-status="${t.status}">
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:0.9rem">
+        <div style="width:40px;height:40px;border-radius:var(--radius-sm);background:var(--accent);color:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="${t.icon}"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+            <strong style="font-size:0.88rem;color:var(--navy)">${api.escapeHtml(t.title)}</strong>
+            <span class="badge ${t.status === 'completed' ? 'badge-green' : 'badge-amber'}">${t.status === 'completed' ? 'Done' : 'Pending'}</span>
+          </div>
+          <span class="badge badge-grey" style="margin-top:4px">${api.escapeHtml(t.category)}</span>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;margin-bottom:0.9rem;line-height:1.5">${api.escapeHtml(t.desc)}</p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem">
+        <span style="font-size:0.73rem;color:var(--grey)"><i class="fas fa-clock" style="color:var(--green)"></i> ${t.time} min</span>
+        <span style="font-size:0.73rem;color:var(--grey)"><i class="fas fa-question-circle" style="color:var(--green)"></i> ${t.questions} Qs</span>
+        <span style="font-size:0.73rem;color:var(--grey)"><i class="fas fa-signal" style="color:var(--green)"></i> ${t.difficulty}</span>
+      </div>
+      ${t.status === 'completed' && t.score !== null ? `<div class="progress-bar" style="margin-bottom:0.75rem"><div class="progress-fill" style="width:${t.score}%"></div></div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--grey);margin-bottom:0.75rem"><span>Score: <strong style="color:var(--navy)">${t.score}%</strong></span><span>${t.score >= 80 ? 'Excellent' : t.score >= 60 ? 'Good' : 'Needs Work'}</span></div>` : ''}
+      <div style="display:flex;gap:0.5rem;margin-top:auto">
+        <a href="take-test.html?id=${t.id}" class="btn btn-primary btn-sm" style="flex:1">${t.status === 'completed' ? '<i class="fas fa-redo"></i> Retake' : '<i class="fas fa-play"></i> Start'}</a>
+        ${t.status === 'completed' ? '<a href="skill-gap.html" class="btn btn-outline btn-sm"><i class="fas fa-chart-bar"></i></a>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+function filterTests(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('#filterPills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+function searchTests(q) { applyFilters(q); }
+
+function applyFilters(q = '') {
+  let list = tests;
+  if (currentFilter === 'completed') list = list.filter(t => t.status === 'completed');
+  else if (currentFilter === 'pending') list = list.filter(t => t.status === 'pending');
+  else if (currentFilter !== 'all') list = list.filter(t => t.category === currentFilter);
+  if (q) list = list.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));
+  renderTests(list);
+}
+
+async function loadTestsFromApi() {
+  const res = await api.getAssessments();
+  if (Array.isArray(res) && res.length) {
+    tests = res.map(a => ({
+      id: a.id,
+      title: a.title,
+      category: (a.category || 'technical').toLowerCase(),
+      desc: a.description || 'Diagnostic assessment bank.',
+      time: a.duration || 25,
+      questions: a.questions || 10,
+      difficulty: a.difficulty || 'Intermediate',
+      status: a.status || 'pending',
+      score: a.score ?? null,
+      icon: a.icon ? `fas ${a.icon}` : 'fas fa-laptop-code'
+    }));
+  }
+  const done = tests.filter(t => t.status === 'completed');
+  const avg = done.length ? Math.round(done.reduce((s, t) => s + (t.score || 0), 0) / done.length) + '%' : '--';
+  document.getElementById('statCompleted') && (document.getElementById('statCompleted').textContent = done.length);
+  document.getElementById('statAvgScore') && (document.getElementById('statAvgScore').textContent = avg);
+  document.getElementById('statPending') && (document.getElementById('statPending').textContent = Math.max(0, tests.length - done.length));
+  document.getElementById('statTotalTests') && (document.getElementById('statTotalTests').textContent = tests.length);
+  applyFilters();
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  api.initProfile(['Student']);
+  await loadTestsFromApi();
+});
+</script>
+</body>
+</html>

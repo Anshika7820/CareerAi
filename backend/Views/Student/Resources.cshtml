@@ -1,0 +1,510 @@
+@model List<ResourceProgressItem>
+@{ 
+    ViewData["Title"] = "Personalized Course & Resource Recommendations"; 
+    var profileId = ViewBag.ProfileId; 
+}
+
+<div class="mb-4 animate-fade-up">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h4 class="fw-800 mb-0"><i class="fas fa-graduation-cap text-gradient me-2"></i>Personalized Course & Resource Recommendations</h4>
+                <span class="badge" style="background: rgba(108,99,255,0.2); color: var(--primary-light); border: 1px solid rgba(108,99,255,0.3);">
+                    Coursera &bull; NPTEL &bull; Modern Web
+                </span>
+            </div>
+            <p class="text-secondary-custom mb-0 mt-1">
+                Prescribed certifications from premier academic & industry providers (NPTEL IITs, Coursera, Microsoft) specifically mapped to bridge your identified skill deficits.
+            </p>
+        </div>
+        <a href="/Student/LearningPath" class="btn btn-outline-light btn-sm">
+            <i class="fas fa-route me-1"></i>12-Week Roadmap
+        </a>
+    </div>
+
+    <!-- Provider Category Filters -->
+    <div class="d-flex gap-2 flex-wrap mt-3" id="providerFilterPills">
+        <button type="button" class="btn btn-sm btn-primary filter-pill active" onclick="filterResources('all')">
+            All Courses (@Model.Count)
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light filter-pill" onclick="filterResources('Coursera')">
+            <i class="fas fa-certificate text-info me-1"></i>Coursera Specializations
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light filter-pill" onclick="filterResources('NPTEL')">
+            <i class="fas fa-building-columns text-warning me-1"></i>NPTEL / IIT Courses
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light filter-pill" onclick="filterResources('ModernWeb')">
+            <i class="fas fa-globe text-success me-1"></i>Modern Web & APIs
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light filter-pill" onclick="filterResources('free')">
+            <i class="fas fa-gift text-primary-light me-1"></i>100% Free Resources
+        </button>
+    </div>
+
+    <!-- Competency Skill Gap Focus Pills -->
+    <div class="d-flex gap-2 flex-wrap mt-2 pt-2 border-top border-dark" id="skillFilterPills">
+        <span class="small text-secondary-custom align-self-center me-1" style="font-size:0.8rem;"><i class="fas fa-filter me-1 text-primary"></i>Bridge Skill Gap:</span>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill active" onclick="filterBySkill('all')">All Gaps</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('Operating Systems')"><i class="fas fa-microchip me-1 text-info"></i>Operating Systems</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('OOP')"><i class="fas fa-cubes me-1 text-primary-light"></i>OOP & Patterns</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('SQL')"><i class="fas fa-database me-1 text-warning"></i>SQL & DB</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('Java')"><i class="fab fa-java me-1 text-danger"></i>Java</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('C++')"><i class="fas fa-code me-1 text-info"></i>C++</button>
+        <button type="button" class="btn btn-xs btn-outline-secondary skill-filter-pill" onclick="filterBySkill('Python')"><i class="fab fa-python me-1 text-success"></i>Python</button>
+    </div>
+</div>
+
+<div class="row g-4" id="resourceCardsContainer">
+    @foreach (var item in Model)
+    {
+        string statusBadge = item.Status switch { "Completed" => "badge-ready", "InProgress" => "badge-minor", _ => "bg-secondary bg-opacity-25 text-muted-custom" };
+        string statusText = item.Status switch { "Completed" => "100% Completed", "InProgress" => "In Progress", _ => "Not Started" };
+        string provider = item.Resource.Provider ?? "Online Library";
+        
+        string providerTag = provider.Contains("Coursera") ? "Coursera"
+                           : provider.Contains("NPTEL") ? "NPTEL"
+                           : (provider.Contains("Helsinki") || item.Resource.Title.Contains("Web")) ? "ModernWeb"
+                           : "Other";
+
+        string providerBadgeBg = provider.Contains("Coursera") ? "rgba(59,130,246,0.2); color: #93C5FD; border: 1px solid rgba(59,130,246,0.3);"
+                               : provider.Contains("NPTEL") ? "rgba(245,158,11,0.2); color: #FDE68A; border: 1px solid rgba(245,158,11,0.3);"
+                               : "rgba(108,99,255,0.2); color: var(--primary-light); border: 1px solid rgba(108,99,255,0.3);";
+
+        // Video URL helper
+        string embedUrl = item.Resource.Title.Contains("C#") ? "https://www.youtube.com/embed/gh3E4BIlh88"
+                        : item.Resource.Title.Contains("ASP.NET") ? "https://www.youtube.com/embed/hZ1DASYb9rk"
+                        : item.Resource.Title.Contains("SQL") ? "https://www.youtube.com/embed/HXV3zeRR3h4"
+                        : item.Resource.Title.Contains("DSA") ? "https://www.youtube.com/embed/8hly31xKli0"
+                        : item.Resource.Title.Contains("System Design") ? "https://www.youtube.com/embed/i53Gi_K3o7I"
+                        : item.Resource.Title.Contains("Python") ? "https://www.youtube.com/embed/eWRfhZUzrJA"
+                        : "https://www.youtube.com/embed/RGOj5yH7evk";
+
+        var mappedSkills = string.Join(",", item.Resource.SkillMappings.Select(m => m.Skill.Name));
+
+        <div class="col-lg-4 col-md-6 resource-card-col animate-fade-up" 
+             data-provider="@providerTag" 
+             data-free="@(item.Resource.IsFree ? "true" : "false")"
+             data-skills="@mappedSkills">
+            <div class="matrix-card-hover interactive-card h-100 p-0 overflow-hidden d-flex flex-column" style="background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.08);">
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge" style="background: @providerBadgeBg font-size: 0.75rem;">
+                            <i class="fas @(provider.Contains("NPTEL") ? "fa-building-columns" : provider.Contains("Coursera") ? "fa-certificate" : "fa-laptop-code") me-1"></i>
+                            @provider
+                        </span>
+                        <span class="badge @statusBadge" id="statusBadge_@item.Resource.Id">@statusText</span>
+                    </div>
+
+                    <h5 class="fw-700 text-white mb-2" style="font-size: 1.05rem; line-height: 1.4;">@item.Resource.Title</h5>
+                    <p class="text-secondary-custom small mb-3 flex-grow-1" style="font-size: 0.82rem;">@item.Resource.Description</p>
+
+                    <!-- Bridges These Target Skill Gaps -->
+                    <div class="mb-3">
+                        <div class="text-muted-custom small mb-1" style="font-size: 0.72rem; text-transform: uppercase;">Resolves Skill Gaps:</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var map in item.Resource.SkillMappings)
+                            {
+                                <span class="badge" style="background: rgba(108,99,255,0.15); color: var(--primary-light); font-size: 0.72rem;">
+                                    <i class="fas fa-check-circle me-1 text-success"></i>@map.Skill.Name
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    @{
+                        int coursePrice = item.Resource.IsFree ? 0 
+                                        : provider.Contains("NPTEL") ? 1000 
+                                        : provider.Contains("Coursera") ? 1499 
+                                        : 1999;
+                        int originalPrice = coursePrice > 0 ? (int)(coursePrice * 2.5) : 0;
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-glass mb-3">
+                        <div class="small text-muted-custom" style="font-size: 0.78rem;">
+                            <i class="far fa-clock me-1"></i>@item.Resource.EstimatedHours hrs
+                            <span class="mx-2">•</span>
+                            <span>@item.Resource.Difficulty</span>
+                        </div>
+                        <div class="text-end">
+                            @if (coursePrice == 0)
+                            {
+                                <span class="badge bg-success bg-opacity-25 text-success" style="font-size: 0.75rem; font-weight: 700;">Free / Open Access</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="text-muted-custom text-decoration-line-through small" style="font-size: 0.7rem;">₹@originalPrice</span>
+                                    <span class="text-warning fw-800" style="font-size: 0.88rem;">₹@coursePrice</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        @if (coursePrice > 0)
+                        {
+                            <button type="button" class="btn btn-warning btn-sm flex-fill fw-700" 
+                                    id="btnPay_@item.Resource.Id"
+                                    onclick="openRazorpayCheckout(@item.Resource.Id, '@Html.Raw(item.Resource.Title.Replace("'", "\\'"))', '@provider', @coursePrice)"
+                                    style="font-size: 0.8rem; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); border: none; color: #111827; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+                                <i class="fas fa-bolt me-1"></i>Unlock for ₹@coursePrice
+                            </button>
+                        }
+
+                        <a href="@(item.Resource.Url ?? "#")" target="_blank" class="btn btn-outline-light btn-sm flex-fill" style="font-size: 0.8rem;">
+                            <i class="fas fa-external-link-alt me-1 text-primary-light"></i>Course Portal
+                        </a>
+
+                        @if (item.Status != "Completed")
+                        {
+                            <button type="button" class="btn btn-primary btn-sm flex-fill" id="btnDone_@item.Resource.Id" onclick="markComplete(@item.Resource.Id)" style="font-size: 0.8rem;">
+                                <i class="fas fa-check me-1"></i>Mark Done
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-success btn-sm flex-fill" disabled style="font-size: 0.8rem;">
+                                <i class="fas fa-check-double me-1"></i>Completed
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ── Handcrafted Razorpay Test Mode Checkout Modal ── -->
+<div class="modal fade" id="razorpayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-content text-white border-0 shadow-lg modal-spring-in" style="background: #0B1120; border: 1px solid rgba(59, 130, 246, 0.35) !important; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.9);">
+            <!-- Razorpay Custom Header -->
+            <div class="p-3 px-4 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #0C2340 0%, #0F172A 100%); border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 36px; height: 36px; background: #0C66E4; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: white; box-shadow: 0 0 15px rgba(12, 102, 228, 0.6);">
+                        R
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <strong style="font-size: 0.98rem; letter-spacing: -0.01em;">Razorpay Gateway</strong>
+                            <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #FBBF24; font-size: 0.65rem; padding: 2px 6px; border: 1px solid rgba(245, 158, 11, 0.3);">TEST MODE</span>
+                        </div>
+                        <span class="text-secondary-custom" style="font-size: 0.72rem;">Safe Sandbox &bull; SIH-1628 Academic Pass</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="p-4" id="razorpayBody">
+                <!-- Order Summary -->
+                <div class="p-3 mb-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="badge" style="background: rgba(59,130,246,0.15); color: #93C5FD; font-size: 0.68rem;" id="rzpProvider">Course Specialization</span>
+                        <span class="text-secondary-custom" style="font-size: 0.72rem;"><i class="fas fa-lock text-success me-1"></i>256-Bit SSL</span>
+                    </div>
+                    <h6 class="fw-700 text-white mb-2" id="rzpCourseTitle" style="font-size: 0.98rem; line-height: 1.35;">Course Name</h6>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                        <span class="small text-muted-custom">Total Amount Payable:</span>
+                        <span class="fs-4 fw-800 text-warning" id="rzpAmount">₹1,499</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Tabs -->
+                <div class="mb-3">
+                    <label class="small text-secondary-custom fw-600 mb-2 d-flex justify-content-between">
+                        <span>Select Test Payment Method:</span>
+                        <span class="text-primary-light" style="font-size: 0.72rem;">Instant Auto-Approval</span>
+                    </label>
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-primary flex-fill rzp-tab-btn active" id="tabUpi" onclick="switchRzpTab('upi')" style="font-size: 0.75rem; border-radius: 8px;">
+                            <i class="fas fa-mobile-alt me-1"></i>UPI / QR
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light flex-fill rzp-tab-btn" id="tabCard" onclick="switchRzpTab('card')" style="font-size: 0.75rem; border-radius: 8px;">
+                            <i class="fas fa-credit-card me-1"></i>Card
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light flex-fill rzp-tab-btn" id="tabNet" onclick="switchRzpTab('net')" style="font-size: 0.75rem; border-radius: 8px;">
+                            <i class="fas fa-building-columns me-1"></i>NetBanking
+                        </button>
+                    </div>
+
+                    <!-- UPI Content -->
+                    <div id="rzpViewUpi" class="rzp-view-pane">
+                        <div class="d-grid gap-2">
+                            <label class="p-2 px-3 rounded-2 d-flex align-items-center justify-content-between" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(59,130,246,0.4); cursor: pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="radio" name="rzpUpiApp" checked style="accent-color: #3B82F6;">
+                                    <span class="small fw-600 text-white"><i class="fab fa-google-pay text-primary me-2 fs-5 align-middle"></i>Google Pay UPI</span>
+                                </div>
+                                <span class="badge" style="background: rgba(16,185,129,0.15); color: #34D399; font-size: 0.65rem;">Fastest</span>
+                            </label>
+                            <label class="p-2 px-3 rounded-2 d-flex align-items-center justify-content-between" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); cursor: pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="radio" name="rzpUpiApp" style="accent-color: #3B82F6;">
+                                    <span class="small fw-600 text-white"><i class="fas fa-bolt text-warning me-2 align-middle"></i>PhonePe UPI</span>
+                                </div>
+                                <span class="small text-muted-custom" style="font-size: 0.7rem;">Verified</span>
+                            </label>
+                            <label class="p-2 px-3 rounded-2 d-flex align-items-center justify-content-between" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); cursor: pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="radio" name="rzpUpiApp" style="accent-color: #3B82F6;">
+                                    <span class="small fw-600 text-white"><i class="fas fa-wallet text-info me-2 align-middle"></i>Paytm UPI / Wallet</span>
+                                </div>
+                                <span class="small text-muted-custom" style="font-size: 0.7rem;">Verified</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div id="rzpViewCard" class="rzp-view-pane d-none">
+                        <div class="p-3 rounded-2 mb-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem;">
+                            <div class="text-secondary-custom small mb-1">Simulated Sandbox Test Card:</div>
+                            <div class="fw-700 text-white font-monospace mb-2" style="letter-spacing: 2px;">4111 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 1111</div>
+                            <div class="d-flex justify-content-between text-muted-custom" style="font-size: 0.72rem;">
+                                <span>Exp: 12/28</span>
+                                <span>CVV: 894</span>
+                                <span class="text-success"><i class="fas fa-check-circle me-1"></i>Valid Test Card</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NetBanking Content -->
+                    <div id="rzpViewNet" class="rzp-view-pane d-none">
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-outline-light btn-sm text-start py-2 px-3" style="border-radius: 8px;">
+                                <i class="fas fa-building-columns text-primary-light me-2"></i>HDFC Bank Sandbox
+                            </button>
+                            <button type="button" class="btn btn-outline-light btn-sm text-start py-2 px-3" style="border-radius: 8px;">
+                                <i class="fas fa-building-columns text-info me-2"></i>State Bank of India (SBI)
+                            </button>
+                            <button type="button" class="btn btn-outline-light btn-sm text-start py-2 px-3" style="border-radius: 8px;">
+                                <i class="fas fa-building-columns text-warning me-2"></i>ICICI Bank Corporate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pay Button -->
+                <button type="button" class="btn-rzp-pay w-100 py-2 fw-700 mt-2 shimmer-fx" id="rzpSubmitBtn" onclick="processRazorpayPayment()">
+                    <i class="fas fa-shield-alt me-1"></i>Pay <span id="rzpPayBtnText">₹1,499</span> via Razorpay
+                </button>
+                <div class="text-center mt-2 text-muted-custom" style="font-size: 0.7rem;">
+                    🔒 256-Bit Encrypted &bull; Razorpay Sandbox Environment &bull; Test Mode
+                </div>
+            </div>
+
+            <!-- Payment Success State (Hidden initially) -->
+            <div class="p-4 text-center d-none" id="razorpaySuccessState">
+                <div class="mb-3">
+                    <div style="width: 76px; height: 76px; background: rgba(16, 185, 129, 0.15); border: 2px solid #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="draw-check">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <h5 class="fw-800 text-white mb-1">Payment Successfully Verified!</h5>
+                <p class="text-secondary-custom small mb-3">Your official course license and curriculum access have been unlocked.</p>
+                
+                <div class="p-3 rounded-3 mb-3 text-start" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem;">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted-custom">Payment ID:</span>
+                        <strong class="font-monospace text-warning" id="rzpPaymentId">pay_test_9A8B7C6D</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted-custom">Status:</span>
+                        <span class="text-success fw-600"><i class="fas fa-check-circle me-1"></i>CAPTURED (TEST)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted-custom">Gateway Provider:</span>
+                        <span class="text-white">Razorpay Payments Node</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-success w-100 py-2 fw-700" data-bs-dismiss="modal" style="border-radius: 10px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+                    <i class="fas fa-play-circle me-2"></i>Start Learning Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function filterResources(category) {
+        // Update active button state
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.classList.remove('active', 'btn-primary');
+            btn.classList.add('btn-outline-light');
+        });
+        event.target.classList.add('active', 'btn-primary');
+        event.target.classList.remove('btn-outline-light');
+
+        const cards = document.querySelectorAll('.resource-card-col');
+        cards.forEach(card => {
+            const provider = card.dataset.provider;
+            const isFree = card.dataset.free;
+
+            if (category === 'all') {
+                card.style.display = 'block';
+            } else if (category === 'free') {
+                card.style.display = isFree === 'true' ? 'block' : 'none';
+            } else if (category === 'Coursera') {
+                card.style.display = provider === 'Coursera' ? 'block' : 'none';
+            } else if (category === 'NPTEL') {
+                card.style.display = provider === 'NPTEL' ? 'block' : 'none';
+            } else if (category === 'ModernWeb') {
+                card.style.display = provider === 'ModernWeb' ? 'block' : 'none';
+            }
+        });
+    }
+
+    function filterBySkill(skillName) {
+        document.querySelectorAll('.skill-filter-pill').forEach(btn => {
+            btn.classList.remove('active', 'btn-primary');
+            btn.classList.add('btn-outline-secondary');
+        });
+        event.target.classList.add('active', 'btn-primary');
+        event.target.classList.remove('btn-outline-secondary');
+
+        const cards = document.querySelectorAll('.resource-card-col');
+        cards.forEach(card => {
+            const mappedSkills = (card.dataset.skills || '').toLowerCase();
+            if (skillName === 'all') {
+                card.style.display = 'block';
+            } else {
+                const target = skillName.toLowerCase();
+                if (mappedSkills.includes(target)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    async function markComplete(resourceId) {
+        const btn = document.getElementById('btnDone_' + resourceId);
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Updating...';
+
+        try {
+            const res = await fetch('/Student/UpdateResourceProgress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resourceId: resourceId, status: 'Completed' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                btn.className = 'btn btn-success btn-sm flex-fill';
+                btn.innerHTML = '<i class="fas fa-check-double me-1"></i>Completed';
+                const badge = document.getElementById('statusBadge_' + resourceId);
+                if (badge) {
+                    badge.className = 'badge badge-ready';
+                    badge.textContent = '100% Completed';
+                }
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Mark Done';
+            }
+        } catch (err) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check me-1"></i>Mark Done';
+        }
+    }
+
+    // ── Razorpay Test Mode Checkout Logic ──
+    let currentRzpCourseId = null;
+    let currentRzpAmount = 0;
+
+    function openRazorpayCheckout(courseId, title, provider, amount) {
+        currentRzpCourseId = courseId;
+        currentRzpAmount = amount;
+
+        document.getElementById('rzpCourseTitle').textContent = title;
+        document.getElementById('rzpProvider').textContent = provider;
+        document.getElementById('rzpAmount').textContent = '₹' + amount.toLocaleString('en-IN');
+        document.getElementById('rzpPayBtnText').textContent = '₹' + amount.toLocaleString('en-IN');
+
+        // Reset modal views & tabs
+        switchRzpTab('upi');
+        document.getElementById('razorpayBody').classList.remove('d-none');
+        document.getElementById('razorpaySuccessState').classList.add('d-none');
+        const submitBtn = document.getElementById('rzpSubmitBtn');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-shield-alt me-1"></i>Pay ₹' + amount.toLocaleString('en-IN') + ' via Razorpay';
+
+        const modal = new bootstrap.Modal(document.getElementById('razorpayModal'));
+        modal.show();
+    }
+
+    function switchRzpTab(tab) {
+        document.querySelectorAll('.rzp-tab-btn').forEach(btn => {
+            btn.classList.remove('active', 'btn-primary');
+            btn.classList.add('btn-outline-light');
+        });
+        document.querySelectorAll('.rzp-view-pane').forEach(p => p.classList.add('d-none'));
+
+        if (tab === 'upi') {
+            document.getElementById('tabUpi').classList.add('active', 'btn-primary');
+            document.getElementById('tabUpi').classList.remove('btn-outline-light');
+            document.getElementById('rzpViewUpi').classList.remove('d-none');
+        } else if (tab === 'card') {
+            document.getElementById('tabCard').classList.add('active', 'btn-primary');
+            document.getElementById('tabCard').classList.remove('btn-outline-light');
+            document.getElementById('rzpViewCard').classList.remove('d-none');
+        } else if (tab === 'net') {
+            document.getElementById('tabNet').classList.add('active', 'btn-primary');
+            document.getElementById('tabNet').classList.remove('btn-outline-light');
+            document.getElementById('rzpViewNet').classList.remove('d-none');
+        }
+    }
+
+    function processRazorpayPayment() {
+        const btn = document.getElementById('rzpSubmitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Connecting to UPI switch...';
+
+        setTimeout(() => {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Authorizing Razorpay Token...';
+        }, 500);
+
+        setTimeout(() => {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validating Signature...';
+        }, 950);
+
+        setTimeout(() => {
+            // Generate mock payment ID
+            const chars = '0123456789ABCDEF';
+            let mockId = 'pay_test_';
+            for (let i = 0; i < 12; i++) mockId += chars[Math.floor(Math.random() * chars.length)];
+
+            document.getElementById('rzpPaymentId').textContent = mockId;
+            document.getElementById('razorpayBody').classList.add('d-none');
+            document.getElementById('razorpaySuccessState').classList.remove('d-none');
+
+            // Update course card button to Purchased
+            if (currentRzpCourseId) {
+                const payBtn = document.getElementById('btnPay_' + currentRzpCourseId);
+                if (payBtn) {
+                    payBtn.className = 'btn btn-success btn-sm flex-fill fw-700';
+                    payBtn.disabled = true;
+                    payBtn.innerHTML = '<i class="fas fa-check-circle me-1"></i>Enrolled via Razorpay';
+                }
+            }
+        }, 1400);
+    }
+
+    // Dynamic mouse spotlight reflection on cards
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    });
+</script>
+}

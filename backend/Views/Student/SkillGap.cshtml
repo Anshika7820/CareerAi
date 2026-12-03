@@ -1,0 +1,417 @@
+@model SkillGapDashboardViewModel
+@{ ViewData["Title"] = "Diagnostic Skill Gap & Trajectory Simulator"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-up">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h4 class="mb-0">Competency Diagnosis & Skill Gap Matrix</h4>
+            <span class="badge" style="background: rgba(16,185,129,0.15); color: #34D399; border: 1px solid rgba(16,185,129,0.3);">
+                Target: @Model.CareerRole.Title
+            </span>
+        </div>
+        <p class="text-secondary-custom mb-0 mt-1">SIH-1628 profile score calculator and dynamic trajectory projection engine.</p>
+    </div>
+    <a href="/Student/LearningPath" class="btn btn-primary btn-sm">
+        <i class="fas fa-route me-1"></i>Generate 12-Week Roadmap
+    </a>
+</div>
+
+<!-- ── Metric Cards ── -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6 animate-fade-up">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Baseline Readiness</span>
+                <i class="fas fa-crosshairs text-primary-light"></i>
+            </div>
+            <div class="fs-2 fw-800 text-gradient" id="displayBaselineScore">@Model.CareerReadinessScore%</div>
+            <div class="text-muted-custom small">Current verified competency</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.1s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Ready Competencies</span>
+                <i class="fas fa-circle-check text-success"></i>
+            </div>
+            <div class="fs-2 fw-800 text-success">@Model.ReadySkills</div>
+            <div class="text-muted-custom small">Skills meeting role benchmark</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Minor / Moderate</span>
+                <i class="fas fa-circle-exclamation text-warning"></i>
+            </div>
+            <div class="fs-2 fw-800 text-warning">@Model.MinorGaps</div>
+            <div class="text-muted-custom small">Closing in 2–4 weeks</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.3s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Critical Blockers</span>
+                <i class="fas fa-shield-virus text-danger"></i>
+            </div>
+            <div class="fs-2 fw-800 text-danger">@Model.CriticalGaps</div>
+            <div class="text-muted-custom small">Prevents candidate shortlisting</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── INTERACTIVE "WHAT-IF" CAREER SIMULATOR (SIH-1628 Highlight) ── -->
+<div class="matrix-card-hover p-4 mb-4 animate-fade-up" style="border: 1px solid rgba(108,99,255,0.3); background: rgba(15,23,42,0.85);">
+    <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3 border-bottom border-dark">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="fw-700 mb-0"><i class="fas fa-sliders me-2 text-primary"></i>Interactive "What-If" Trajectory Simulator</h5>
+                <span class="badge" style="background: rgba(108,99,255,0.25); color: var(--primary-light);">Real-time Projection</span>
+            </div>
+            <p class="text-secondary-custom small mb-0 mt-1">
+                Simulate your future readiness score by projecting improvements in specific technical and cognitive skills.
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-3 mt-2 mt-md-0">
+            <div class="text-end">
+                <span class="text-secondary-custom small">Projected Readiness:</span>
+                <div class="d-flex align-items-baseline gap-2">
+                    <span class="fs-4 fw-800 text-primary-light" id="simulatedReadinessScore">@Model.CareerReadinessScore%</span>
+                    <span class="badge" id="simulatedDeltaBadge" style="background: rgba(255,255,255,0.08); color: #94A3B8;">+0%</span>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-light btn-sm" id="btnResetSimulation">
+                <i class="fas fa-rotate-left me-1"></i>Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Simulator Sliders Grid -->
+    <div class="row g-3" id="simulatorGrid">
+        @foreach (var item in Model.GapItems)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-600 small">@item.SkillName</span>
+                        <div class="small">
+                            <span class="text-muted-custom">Req: @item.RequiredLevel% &bull; </span>
+                            <span class="fw-700 text-primary-light" id="sliderVal_@item.SkillId">@item.CurrentLevel%</span>
+                        </div>
+                    </div>
+                    <input type="range" 
+                           class="whatif-slider mt-2" 
+                           id="slider_@item.SkillId" 
+                           data-skillid="@item.SkillId"
+                           data-required="@item.RequiredLevel"
+                           data-initial="@item.CurrentLevel"
+                           min="0" 
+                           max="100" 
+                           value="@item.CurrentLevel" />
+                    <div class="d-flex justify-content-between mt-1" style="font-size: 0.7rem; color: var(--text-muted);">
+                        <span>0%</span>
+                        <span id="gapIndicator_@item.SkillId" class="text-secondary-custom">
+                            @(item.GapSize > 0 ? $"-{item.GapSize}% gap" : "Target Met")
+                        </span>
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-3 p-3 rounded d-flex justify-content-between align-items-center" id="eligibilityBanner" style="background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.12);">
+        <div class="d-flex align-items-center gap-2">
+            <span class="pulse-dot pulse-moderate" id="eligibilityPulse"></span>
+            <span class="small text-secondary-custom" id="eligibilityText">
+                Baseline profile initialized. Adjust sliders above to simulate closing competency deficits.
+            </span>
+        </div>
+        <span class="badge" id="eligibilityBadge" style="background: rgba(255,255,255,0.08);">Simulation Active</span>
+    </div>
+</div>
+
+<!-- ── Charts Row ── -->
+<div class="row g-4">
+    <div class="col-lg-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="matrix-card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-chart-radar me-2"></i>Multi-Dimensional Competency Radar</span>
+                <span class="badge" style="background: rgba(255,255,255,0.08);">Standardized</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-center" style="min-height: 320px">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 animate-fade-up" style="animation-delay:.3s">
+        <div class="matrix-card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-700 text-primary"><i class="fas fa-chart-bar me-2"></i>Benchmark Deficit Breakdown</span>
+                <span class="badge" style="background: rgba(255,255,255,0.08);">Target vs Current</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-center" style="min-height: 320px">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Detailed Competency Table ── -->
+<div class="matrix-card-hover mt-4 animate-fade-up" style="animation-delay:.4s; overflow:hidden;">
+    <div class="p-3 border-bottom border-dark d-flex justify-content-between align-items-center">
+        <span class="fw-700 text-primary"><i class="fas fa-table-list me-2"></i>Competency Audit & Priority Action List</span>
+        <span class="text-secondary-custom small">@Model.TotalSkills parameters evaluated</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" style="color: var(--text-primary);">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">
+                    <th class="ps-3 py-3">Competency Parameter</th>
+                    <th>Domain</th>
+                    <th>Current Verified</th>
+                    <th>Role Benchmark</th>
+                    <th>Deficit</th>
+                    <th>Status</th>
+                    <th>Action Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.GapItems)
+                {
+                    string badgeBg = item.GapCategory switch
+                    {
+                        "Ready" => "rgba(16,185,129,0.18); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.3);",
+                        "Minor" => "rgba(59,130,246,0.18); color: #93C5FD; border: 1px solid rgba(59,130,246,0.3);",
+                        "Moderate" => "rgba(245,158,11,0.18); color: #FDE68A; border: 1px solid rgba(245,158,11,0.3);",
+                        _ => "rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3);"
+                    };
+
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem;">
+                        <td class="ps-3 py-3 fw-600">@item.SkillName</td>
+                        <td class="text-secondary-custom small">@item.Category</td>
+                        <td><span class="fw-700">@item.CurrentLevel%</span></td>
+                        <td class="text-secondary-custom">@item.RequiredLevel%</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 6px; width: 70px; background: rgba(255,255,255,0.08);">
+                                    <div class="progress-bar" style="width: @(Math.Min(100, item.CurrentLevel))%; background: var(--primary);"></div>
+                                </div>
+                                <span class="small text-muted-custom">@(item.GapSize > 0 ? $"-{item.GapSize}%" : "0%")</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge" style="background: @badgeBg">@item.GapCategory</span>
+                        </td>
+                        <td>
+                            <span class="small text-secondary-custom">@item.Priority Priority</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GapItems.Select(g => g.SkillName)));
+    const currentLevels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GapItems.Select(g => g.CurrentLevel)));
+    const requiredLevels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GapItems.Select(g => g.RequiredLevel)));
+    const studentProfileId = @Model.StudentProfile.Id;
+    const careerRoleId = @Model.CareerRole.Id;
+    const originalScore = @Model.CareerReadinessScore;
+
+    // ── Radar Chart ──
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    const radarChart = new Chart(radarCtx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Required Benchmark',
+                    data: requiredLevels,
+                    borderColor: 'rgba(108, 99, 255, 0.9)',
+                    backgroundColor: 'rgba(108, 99, 255, 0.15)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#6C63FF',
+                    pointRadius: 3
+                },
+                {
+                    label: 'Current Verified',
+                    data: [...currentLevels],
+                    borderColor: 'rgba(16, 185, 129, 0.9)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#10B981',
+                    pointRadius: 3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0,
+                    max: 100,
+                    ticks: { stepSize: 20, color: '#64748B', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(255, 255, 255, 0.08)' },
+                    angleLines: { color: 'rgba(255, 255, 255, 0.08)' },
+                    pointLabels: { color: '#94A3B8', font: { size: 11, family: 'Inter' } }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: '#F1F5F9', font: { family: 'Inter', size: 12 } } }
+            }
+        }
+    });
+
+    // ── Bar Chart ──
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Current',
+                    data: [...currentLevels],
+                    backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Required',
+                    data: requiredLevels,
+                    backgroundColor: 'rgba(108, 99, 255, 0.45)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { min: 0, max: 100, ticks: { color: '#64748B' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            },
+            plugins: {
+                legend: { labels: { color: '#F1F5F9', font: { size: 12 } } }
+            }
+        }
+    });
+
+    // ── Interactive "What-If" Simulation Engine ──
+    const sliders = document.querySelectorAll('.whatif-slider');
+    let debounceTimer = null;
+
+    sliders.forEach((slider, idx) => {
+        slider.addEventListener('input', function() {
+            const skillId = this.dataset.skillid;
+            const val = parseInt(this.value);
+            const req = parseInt(this.dataset.required);
+            
+            // Update client UI
+            document.getElementById('sliderVal_' + skillId).textContent = val + '%';
+            const gap = Math.max(0, req - val);
+            const gapInd = document.getElementById('gapIndicator_' + skillId);
+            gapInd.textContent = gap > 0 ? `-${gap}% gap` : 'Target Met';
+            gapInd.style.color = gap === 0 ? '#34D399' : '#94A3B8';
+
+            // Update live radar dataset
+            radarChart.data.datasets[1].data[idx] = val;
+            barChart.data.datasets[0].data[idx] = val;
+            radarChart.update('none');
+            barChart.update('none');
+
+            // Debounced API call to backend scoring engine
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(triggerWhatIfCalculation, 250);
+        });
+    });
+
+    async function triggerWhatIfCalculation() {
+        const simulatedScores = {};
+        sliders.forEach(s => {
+            simulatedScores[parseInt(s.dataset.skillid)] = parseInt(s.value);
+        });
+
+        try {
+            const res = await fetch('/Student/SimulateWhatIf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    studentProfileId: studentProfileId,
+                    careerRoleId: careerRoleId,
+                    simulatedScores: simulatedScores
+                })
+            });
+
+            if (!res.ok) return;
+            const data = await res.json();
+
+            // Update score badges
+            const scoreEl = document.getElementById('simulatedReadinessScore');
+            const deltaEl = document.getElementById('simulatedDeltaBadge');
+            const pulseEl = document.getElementById('eligibilityPulse');
+            const textEl = document.getElementById('eligibilityText');
+            const badgeEl = document.getElementById('eligibilityBadge');
+
+            scoreEl.textContent = data.projectedScore + '%';
+            scoreEl.style.color = data.projectedScore >= 75 ? '#34D399' : (data.projectedScore >= 50 ? '#F59E0B' : '#A5B4FC');
+
+            const deltaPrefix = data.scoreDelta >= 0 ? '+' : '';
+            deltaEl.textContent = deltaPrefix + data.scoreDelta + '%';
+            deltaEl.style.color = data.scoreDelta > 0 ? '#34D399' : '#94A3B8';
+
+            if (data.isEligible) {
+                pulseEl.className = 'pulse-dot pulse-ready';
+                badgeEl.style.background = 'rgba(16,185,129,0.2)';
+                badgeEl.style.color = '#34D399';
+                badgeEl.textContent = 'Eligible for Shortlisting';
+            } else {
+                pulseEl.className = 'pulse-dot pulse-moderate';
+                badgeEl.style.background = 'rgba(245,158,11,0.2)';
+                badgeEl.style.color = '#FDE68A';
+                badgeEl.textContent = 'Gaps Remaining';
+            }
+
+            textEl.textContent = data.statusSummary;
+        } catch (err) {
+            console.error('Simulation error:', err);
+        }
+    }
+
+    // Reset button
+    document.getElementById('btnResetSimulation').addEventListener('click', function() {
+        sliders.forEach((slider, idx) => {
+            const initial = parseInt(slider.dataset.initial);
+            slider.value = initial;
+            const skillId = slider.dataset.skillid;
+            const req = parseInt(slider.dataset.required);
+            document.getElementById('sliderVal_' + skillId).textContent = initial + '%';
+            const gap = Math.max(0, req - initial);
+            const gapInd = document.getElementById('gapIndicator_' + skillId);
+            gapInd.textContent = gap > 0 ? `-${gap}% gap` : 'Target Met';
+            gapInd.style.color = '#94A3B8';
+
+            radarChart.data.datasets[1].data[idx] = initial;
+            barChart.data.datasets[0].data[idx] = initial;
+        });
+
+        radarChart.update();
+        barChart.update();
+
+        document.getElementById('simulatedReadinessScore').textContent = originalScore + '%';
+        document.getElementById('simulatedDeltaBadge').textContent = '+0%';
+        document.getElementById('simulatedDeltaBadge').style.color = '#94A3B8';
+        document.getElementById('eligibilityPulse').className = 'pulse-dot pulse-moderate';
+        document.getElementById('eligibilityBadge').textContent = 'Simulation Reset';
+        document.getElementById('eligibilityBadge').style.color = '#94A3B8';
+        document.getElementById('eligibilityText').textContent = 'Sliders reset to your verified diagnostic test scores.';
+    });
+</script>
+}

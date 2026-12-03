@@ -1,0 +1,205 @@
+@model CounsellorDashboardViewModel
+@{ ViewData["Title"] = "Institutional Counsellor Control Center"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-up">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h4 class="mb-0">School & Institutional Counsellor Center</h4>
+            <span class="badge" style="background: rgba(108,99,255,0.2); color: var(--primary-light); border: 1px solid rgba(108,99,255,0.3);">
+                SIH-1666 Aligned
+            </span>
+        </div>
+        <p class="text-secondary-custom mb-0 mt-1">Cohort monitoring, disengagement risk detection, and guided student intervention.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge p-2 px-3 d-flex align-items-center gap-2" style="background: rgba(239,68,68,0.15); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3);">
+            <span class="pulse-dot pulse-at-risk"></span>
+            @Model.AtRiskStudentsCount Students Flagged for Guidance
+        </span>
+    </div>
+</div>
+
+<!-- ── Cohort Overview Metrics ── -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6 animate-fade-up">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Enrolled Cohort</span>
+                <i class="fas fa-users text-primary-light"></i>
+            </div>
+            <div class="fs-2 fw-800 text-gradient">@Model.TotalStudents</div>
+            <div class="text-muted-custom small">Registered candidates</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.1s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">At-Risk Students</span>
+                <i class="fas fa-triangle-exclamation text-danger"></i>
+            </div>
+            <div class="fs-2 fw-800 text-danger">@Model.AtRiskStudentsCount</div>
+            <div class="text-muted-custom small">High gap or disengaged</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.2s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Stalled Inactivity</span>
+                <i class="fas fa-clock-rotate-left text-warning"></i>
+            </div>
+            <div class="fs-2 fw-800 text-warning">@Model.StalledStudentsCount</div>
+            <div class="text-muted-custom small">&gt; 14 days without activity</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-sm-6 animate-fade-up" style="animation-delay:.3s">
+        <div class="matrix-card-hover p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-secondary-custom small">Cohort Avg Readiness</span>
+                <i class="fas fa-chart-line text-success"></i>
+            </div>
+            <div class="fs-2 fw-800 text-success">@Model.AverageReadinessScore%</div>
+            <div class="text-muted-custom small">Target career benchmark</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── At-Risk Priority Triage Table (SIH-1666) ── -->
+<div class="matrix-card-hover mb-4 animate-fade-up" style="border: 1px solid rgba(239,68,68,0.3); overflow: hidden;">
+    <div class="p-3 border-bottom border-dark d-flex justify-content-between align-items-center" style="background: rgba(239,68,68,0.08);">
+        <div class="d-flex align-items-center gap-2">
+            <span class="pulse-dot pulse-at-risk"></span>
+            <span class="fw-700 text-danger">At-Risk Student Intervention Triage</span>
+        </div>
+        <span class="badge" style="background: rgba(239,68,68,0.2); color: #FCA5A5;">Immediate Guidance Needed</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" style="color: var(--text-primary);">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
+                    <th class="ps-3 py-3">Student</th>
+                    <th>Institution</th>
+                    <th>Target Goal</th>
+                    <th>Readiness</th>
+                    <th>Risk Category</th>
+                    <th>Primary Deficits</th>
+                    <th>Counsellor Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.AtRiskStudents.Any())
+                {
+                    foreach (var s in Model.AtRiskStudents)
+                    {
+                        string badgeColor = s.RiskCategory switch
+                        {
+                            "HighSkillGap" => "badge-critical",
+                            "StalledActivity" => "badge-moderate",
+                            _ => "badge-minor"
+                        };
+
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem;">
+                            <td class="ps-3 py-3">
+                                <div class="fw-600">@s.StudentName</div>
+                                <div class="text-muted-custom" style="font-size: 0.75rem;">@s.Email</div>
+                            </td>
+                            <td class="text-secondary-custom small">@s.University</td>
+                            <td><span class="fw-600">@s.TargetCareer</span></td>
+                            <td>
+                                <span class="fw-700 @(s.ReadinessScore < 50 ? "text-danger" : "text-warning")">
+                                    @s.ReadinessScore%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @badgeColor">@s.RiskCategory</span>
+                            </td>
+                            <td>
+                                @if (s.CriticalBlockers.Any())
+                                {
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        @foreach (var b in s.CriticalBlockers)
+                                        {
+                                            <span class="badge" style="background: rgba(255,255,255,0.06); font-size: 0.7rem;">@b</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom small">Goal Undefined</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/Counsellor/StudentDetail/@s.ProfileId" class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-file-signature me-1"></i>Guide & Notes
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted-custom">
+                            No students currently flagged as high risk.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Complete Cohort Roster ── -->
+<div class="matrix-card-hover animate-fade-up" style="overflow: hidden;">
+    <div class="p-3 border-bottom border-dark d-flex justify-content-between align-items-center">
+        <span class="fw-700 text-primary"><i class="fas fa-graduation-cap me-2"></i>Full Institutional Student Directory</span>
+        <span class="text-secondary-custom small">@Model.AllStudents.Count candidates registered</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" style="color: var(--text-primary);">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
+                    <th class="ps-3 py-3">Student Name</th>
+                    <th>Email</th>
+                    <th>Target Role</th>
+                    <th>Verified Readiness</th>
+                    <th>Status</th>
+                    <th>Last Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.AllStudents)
+                {
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem;">
+                        <td class="ps-3 py-3 fw-600">@s.StudentName</td>
+                        <td class="text-secondary-custom small">@s.Email</td>
+                        <td>@s.TargetCareer</td>
+                        <td>
+                            <span class="fw-700 @(s.ReadinessScore >= 75 ? "text-success" : s.ReadinessScore >= 50 ? "text-warning" : "text-danger")">
+                                @s.ReadinessScore%
+                            </span>
+                        </td>
+                        <td>
+                            @if (s.IsAtRisk)
+                            {
+                                <span class="badge badge-critical">Flagged</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ready">Normal</span>
+                            }
+                        </td>
+                        <td class="text-muted-custom small">
+                            @(s.LastActiveAt?.ToString("dd MMM yyyy") ?? "Never")
+                        </td>
+                        <td>
+                            <a href="/Counsellor/StudentDetail/@s.ProfileId" class="btn btn-sm btn-link text-primary-light p-0">
+                                View Profile <i class="fas fa-chevron-right ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

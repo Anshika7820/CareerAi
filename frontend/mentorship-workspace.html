@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentorship Workspace — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<style>
+  .ws-grid { display: grid; grid-template-columns: 290px 1fr; gap: 1.25rem; align-items: start; }
+  @media (max-width: 960px) { .ws-grid { grid-template-columns: 1fr; } }
+  .conv-item { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+  .conv-item:hover { background: var(--bg-subtle); }
+  .conv-item.active { background: #F0F7FF; border-left: 3px solid var(--navy); }
+  .chat-stream { height: 370px; overflow-y: auto; padding: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.85rem; }
+  .msg-bubble { max-width: 78%; padding: 0.7rem 0.95rem; border-radius: 10px; font-size: 0.84rem; line-height: 1.45; }
+  .msg-bubble.mine { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 2px; }
+  .msg-bubble.theirs { align-self: flex-start; background: #fff; color: var(--charcoal); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+  .msg-meta { font-size: 0.68rem; opacity: 0.75; margin-top: 0.3rem; display: flex; justify-content: space-between; gap: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub" id="wsRoleSub">Portal</span></div></div>
+  <nav class="sidebar-nav" id="wsSidebarNav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-check"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-pie"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-reader"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-friends"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item active"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+<script>
+(function() {
+  try {
+    var u = JSON.parse(localStorage.getItem('careerai_user') || '{}');
+    var r = String(u.role || '').trim().toLowerCase();
+    var nav = document.getElementById('wsSidebarNav');
+    var sub = document.getElementById('wsRoleSub');
+    if (r.includes('mentor') || r.includes('counsellor')) {
+      if (sub) sub.textContent = 'Mentor / Counsellor';
+      if (nav) nav.innerHTML = '<div class="sidebar-section">Main</div>' +
+        '<a href="mentor-dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>' +
+        '<a href="mentorship-workspace.html" class="nav-item active"><i class="fas fa-comments"></i> Mentorship Workspace</a>' +
+        '<a href="mentor-dashboard.html#workplans" class="nav-item"><i class="fas fa-calendar-check"></i> Work Plan Manager</a>' +
+        '<a href="counsellor.html" class="nav-item"><i class="fas fa-users"></i> Student Oversight</a>' +
+        '<div class="sidebar-section">Sessions</div>' +
+        '<a href="mentor-dashboard.html#requests" class="nav-item"><i class="fas fa-inbox"></i> Requests <span class="badge badge-amber" id="reqBadge" style="margin-left:auto">0</span></a>' +
+        '<a href="mentor-dashboard.html#scheduled" class="nav-item"><i class="fas fa-calendar-alt"></i> Scheduled</a>' +
+        '<a href="mentor-dashboard.html#completed" class="nav-item"><i class="fas fa-check-circle"></i> Completed</a>';
+    } else if (sub) {
+      sub.textContent = 'Student Portal';
+    }
+  } catch (e) {}
+})();
+</script>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h2>Mentorship Workspace</h2>
+      <p id="wsHeaderSub">Real-time chat, shared session calendar, work plan &amp; feedback</p>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-green" id="wsSignalRStatus"><i class="fas fa-circle" style="font-size:0.55rem"></i> Live Sync</span>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <div class="ws-grid">
+      <!-- Left Column: Accepted Mentorship Conversations -->
+      <div class="card">
+        <div class="card-header-bar">
+          <div><h4>Active Mentorships</h4><p id="convCountLabel">0 connections</p></div>
+        </div>
+        <div id="convList" style="max-height:540px;overflow-y:auto">
+          <div style="padding:1.5rem;text-align:center;color:var(--grey);font-size:0.82rem">Loading conversations...</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Shared Workspace Tabs -->
+      <div class="card" id="wsDetailCard">
+        <div class="card-header-bar">
+          <div>
+            <h4 id="wsPartnerTitle">Select a Mentorship Conversation</h4>
+            <p id="wsPartnerMeta">Accepted mentorship requests unlock shared messaging, scheduling &amp; plans</p>
+          </div>
+          <div class="pills" id="wsTabs">
+            <button type="button" class="pill active" onclick="switchWsTab('chat', this)"><i class="fas fa-comments"></i> Messages</button>
+            <button type="button" class="pill" onclick="switchWsTab('sessions', this)"><i class="fas fa-calendar-alt"></i> Calendar</button>
+            <button type="button" class="pill" onclick="switchWsTab('workplan', this)"><i class="fas fa-tasks"></i> Work Plan &amp; Gaps</button>
+            <button type="button" class="pill" onclick="switchWsTab('feedback', this)"><i class="fas fa-comment-dots"></i> Feedback</button>
+          </div>
+        </div>
+
+        <div class="card-body" id="wsEmptyState">
+          <p style="text-align:center;color:var(--grey);padding:2rem;margin:0">No active mentorship selected. Accept a request (Mentor) or wait for mentor acceptance (Student) to open a workspace.</p>
+        </div>
+
+        <div class="card-body hidden" id="wsActiveBody">
+          <!-- TAB 1: MESSAGES & ATTACHMENTS -->
+          <div id="tab-chat" class="ws-tab-pane">
+            <div class="chat-stream" id="chatStream"></div>
+            <div id="typingIndicator" style="font-size:0.75rem;color:var(--green);min-height:18px;margin-bottom:0.35rem"></div>
+            <form onsubmit="sendWsMessage(event)">
+              <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap">
+                <input type="text" id="chatInput" class="form-control" style="flex:1;min-width:220px" placeholder="Write a message, ask a doubt, or share progress..." oninput="emitTyping()" required>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send</button>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <input type="url" id="chatAttachUrl" class="form-control" style="flex:1;min-width:200px;font-size:0.78rem" placeholder="Optional Resource / GitHub Project URL (https://...)">
+                <select id="chatMsgType" class="form-select" style="width:140px;font-size:0.78rem">
+                  <option value="Text">Message</option>
+                  <option value="Resource">Share Resource</option>
+                  <option value="Task">Task Update</option>
+                </select>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 2: SHARED CALENDAR & SESSION PROPOSALS -->
+          <div id="tab-sessions" class="ws-tab-pane hidden">
+            <div class="grid-2" style="gap:1.25rem;align-items:start">
+              <div>
+                <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.65rem">Propose a Counselling Slot</h5>
+                <form onsubmit="proposeSlot(event)" style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);margin-bottom:1.25rem">
+                  <div class="form-group"><label class="form-label">Session Topic</label><input type="text" id="propTopic" class="form-control" placeholder="e.g., REST API Review & Mock Interview" required></div>
+                  <div class="grid-2" style="gap:0.6rem">
+                    <div class="form-group"><label class="form-label">Date</label><input type="date" id="propDate" class="form-control" required></div>
+                    <div class="form-group"><label class="form-label">Time Slot</label>
+                      <select id="propTime" class="form-select">
+                        <option>10:00 AM – 10:45 AM</option>
+                        <option>02:00 PM – 02:45 PM</option>
+                        <option selected>05:00 PM – 05:45 PM</option>
+                        <option>07:00 PM – 07:45 PM</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-green btn-sm"><i class="fas fa-calendar-plus"></i> Propose Slot</button>
+                </form>
+
+                <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.65rem">Slot Proposals</h5>
+                <div id="proposalsList"></div>
+              </div>
+              <div>
+                <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.65rem">Confirmed &amp; Completed Calendar</h5>
+                <div id="sessionsCalendarList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: SHARED WORK PLAN & STUDENT REPORT -->
+          <div id="tab-workplan" class="ws-tab-pane hidden">
+            <div id="wsReportHeader" style="margin-bottom:1rem"></div>
+            <div class="grid-2" style="gap:1.25rem;align-items:start">
+              <div>
+                <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.6rem">Skill Gap Breakdown</h5>
+                <div id="wsSkillGapsList" style="margin-bottom:1rem"></div>
+                <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.6rem">Recent Assessment Scores</h5>
+                <div id="wsAssessmentsList"></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem">
+                  <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin:0">Active Work Plan Day</h5>
+                  <a href="work-plan.html" id="wsOpenPlanBtn" class="btn btn-outline btn-sm">Open Full Plan</a>
+                </div>
+                <div id="wsActivePlanBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: FEEDBACK & RECOMMENDATIONS -->
+          <div id="tab-feedback" class="ws-tab-pane hidden">
+            <div id="mentorFeedbackComposer" class="hidden" style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);margin-bottom:1.25rem">
+              <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.75rem">Add Counsellor Evaluation &amp; Action Item</h5>
+              <form onsubmit="submitFeedbackForm(event)">
+                <div class="form-group"><label class="form-label">Evaluation Comments</label><textarea id="fbComments" class="form-control" rows="2" placeholder="Strengths, progress review, and observations..." required></textarea></div>
+                <div class="form-group"><label class="form-label">Improvement Suggestions</label><textarea id="fbSuggestions" class="form-control" rows="2" placeholder="Recommended next topics and study adjustments..."></textarea></div>
+                <div class="grid-2" style="gap:0.75rem">
+                  <div class="form-group"><label class="form-label">Optional Follow-up Work Plan Task</label><input type="text" id="fbActionTask" class="form-control" placeholder="e.g., Refactor Controller Integration Tests"></div>
+                  <div class="form-group"><label class="form-label">Session Rating (1–5)</label><select id="fbRating" class="form-select"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Fair</option></select></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-check"></i> Save Feedback &amp; Notify Student</button>
+              </form>
+            </div>
+            <h5 style="font-size:0.84rem;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:0.65rem">Counselling Feedback History</h5>
+            <div id="feedbackHistoryList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let currentUser = null;
+let conversations = [];
+let activeConvId = null;
+let activeDetail = null;
+let chatConn = null;
+
+function switchWsTab(tab, btn) {
+  document.querySelectorAll('#wsTabs .pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = { chat: 0, sessions: 1, workplan: 2, feedback: 3 }[tab] || 0;
+    document.querySelectorAll('#wsTabs .pill')[idx]?.classList.add('active');
+  }
+  document.querySelectorAll('.ws-tab-pane').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + tab)?.classList.remove('hidden');
+}
+
+async function loadConversations() {
+  const res = await api.getWorkspaceConversations();
+  conversations = (res && res.success) ? (res.conversations || []) : [];
+  document.getElementById('convCountLabel').textContent = `${conversations.length} active connection(s)`;
+  const listEl = document.getElementById('convList');
+  if (!conversations.length) {
+    listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--grey);font-size:0.82rem">No active mentorship workspaces yet.</div>';
+    return;
+  }
+  listEl.innerHTML = conversations.map(c => `
+    <div class="conv-item ${c.id === activeConvId ? 'active' : ''}" onclick="selectConversation(${c.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.2rem">
+        <strong style="font-size:0.86rem;color:var(--navy)">${c.partnerName}</strong>
+        ${c.unreadMessages > 0 ? `<span class="badge badge-green">${c.unreadMessages} new</span>` : ''}
+      </div>
+      <div style="font-size:0.74rem;color:var(--grey);margin-bottom:0.2rem">${c.partnerSubtitle}</div>
+      <div style="font-size:0.72rem;color:var(--green);font-weight:600">${c.topic}</div>
+    </div>`).join('');
+}
+
+async function selectConversation(convId) {
+  if (chatConn && activeConvId && activeConvId !== convId) {
+    try { await chatConn.invoke('LeaveConversation', activeConvId); } catch {}
+  }
+  activeConvId = convId;
+  await loadConversations();
+  await refreshConversationDetail();
+
+  if (!chatConn) {
+    chatConn = await api.connectChatHub(convId, {
+      onMessage: async (msg) => {
+        if (msg.conversationId === activeConvId) {
+          await refreshConversationDetail();
+          if (msg.senderUserId !== currentUser?.id) {
+            await api.markConversationRead(activeConvId);
+          }
+        }
+      },
+      onRead: () => { if (activeConvId) refreshConversationDetail(); },
+      onTyping: (info) => {
+        if (info.conversationId === activeConvId) {
+          const el = document.getElementById('typingIndicator');
+          el.textContent = `${info.senderName} is typing...`;
+          clearTimeout(window._wsTypeClear);
+          window._wsTypeClear = setTimeout(() => { el.textContent = ''; }, 2000);
+        }
+      }
+    });
+    if (chatConn) document.getElementById('wsSignalRStatus').innerHTML = '<i class="fas fa-circle" style="font-size:0.55rem"></i> SignalR Connected';
+  } else {
+    try { await chatConn.invoke('JoinConversation', convId); } catch {}
+  }
+  await api.markConversationRead(convId);
+}
+
+async function refreshConversationDetail() {
+  if (!activeConvId) return;
+  const data = await api.getWorkspaceDetail(activeConvId);
+  if (!data || !data.success) return;
+  activeDetail = data;
+
+  document.getElementById('wsEmptyState').classList.add('hidden');
+  document.getElementById('wsActiveBody').classList.remove('hidden');
+
+  const c = data.conversation;
+  document.getElementById('wsPartnerTitle').textContent = data.viewerRole === 'Mentor'
+    ? `${c.studentName} — ${c.careerGoal}`
+    : `${c.mentorName} (${c.mentorSubtitle})`;
+  document.getElementById('wsPartnerMeta').textContent = `${c.areasOfHelp || 'Mentorship'} • ${c.university}`;
+
+  if (data.viewerRole === 'Mentor') {
+    document.getElementById('mentorFeedbackComposer').classList.remove('hidden');
+    document.getElementById('wsOpenPlanBtn').href = 'mentor-dashboard.html#workplans';
+  } else {
+    document.getElementById('mentorFeedbackComposer').classList.add('hidden');
+    document.getElementById('wsOpenPlanBtn').href = 'work-plan.html';
+  }
+
+  renderMessages(data.messages || []);
+  renderProposalsAndSessions(data.proposals || [], data.sessions || []);
+  renderWorkPlanAndReport(data);
+  renderFeedbacks(data.feedbacks || []);
+}
+
+function renderMessages(msgs) {
+  const box = document.getElementById('chatStream');
+  if (!msgs.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--grey);margin:auto;font-size:0.84rem">Start your mentorship conversation below!</div>';
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div class="msg-bubble ${m.isMine ? 'mine' : 'theirs'}">
+      <div style="font-size:0.7rem;font-weight:700;opacity:0.85;margin-bottom:0.2rem">${m.senderRole}${m.messageType && m.messageType !== 'Text' ? ' • ' + m.messageType : ''}</div>
+      <div>${m.messageText}</div>
+      ${m.attachmentUrl ? `<div style="margin-top:0.35rem"><a href="${m.attachmentUrl}" target="_blank" rel="noopener" style="color:${m.isMine ? '#D1FAE5' : 'var(--green)'};text-decoration:underline;font-size:0.76rem"><i class="fas fa-link"></i> ${m.attachmentUrl}</a></div>` : ''}
+      <div class="msg-meta">
+        <span>${m.createdAt}</span>
+        ${m.isMine ? `<span>${m.isRead ? 'Read ✓✓' : 'Sent ✓'}</span>` : ''}
+      </div>
+    </div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderProposalsAndSessions(proposals, sessions) {
+  const pEl = document.getElementById('proposalsList');
+  pEl.innerHTML = proposals.length ? proposals.map(p => `
+    <div style="padding:0.8rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:0.65rem;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <strong style="font-size:0.84rem;color:var(--navy)">${p.topic}</strong>
+        <span class="badge ${p.status === 'Confirmed' ? 'badge-green' : p.status === 'Cancelled' ? 'badge-red' : 'badge-amber'}">${p.status}</span>
+      </div>
+      <div style="font-size:0.76rem;color:var(--grey);margin-bottom:0.5rem">${p.proposedDate} • ${p.proposedTime} (${p.durationMinutes} min)</div>
+      ${p.status === 'Proposed' ? `<div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+        ${!p.proposedByMe ? `<button class="btn btn-green btn-sm" onclick="respondProposalAction(${p.id}, 'Confirm')"><i class="fas fa-check"></i> Confirm Slot</button>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="respondProposalAction(${p.id}, 'Reschedule')">Reschedule</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="respondProposalAction(${p.id}, 'Cancel')">Cancel</button>
+      </div>` : ''}
+    </div>`).join('') : '<p style="font-size:0.8rem;color:var(--grey)">No slot proposals yet.</p>';
+
+  const sEl = document.getElementById('sessionsCalendarList');
+  sEl.innerHTML = sessions.length ? sessions.map(s => `
+    <div style="padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:0.65rem;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <strong style="font-size:0.86rem;color:var(--navy)">${s.topic}</strong>
+        <span class="badge ${s.status === 'Completed' ? 'badge-green' : 'badge-navy'}">${s.status}</span>
+      </div>
+      <div style="font-size:0.76rem;color:var(--grey);margin-bottom:0.45rem"><i class="fas fa-calendar"></i> ${s.date} at ${s.time} (${s.durationMinutes} min)</div>
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+        ${s.meetingLink ? `<button class="btn btn-outline btn-sm" onclick="api.showToast('Meeting Link: ${s.meetingLink}','success')"><i class="fas fa-video"></i> Join Link</button>` : ''}
+        ${s.status === 'Scheduled' ? `<button class="btn btn-green btn-sm" onclick="completeSessionAction(${s.id})"><i class="fas fa-check-double"></i> Mark Completed</button>` : ''}
+      </div>
+    </div>`).join('') : '<p style="font-size:0.8rem;color:var(--grey)">No confirmed sessions yet.</p>';
+}
+
+function renderWorkPlanAndReport(data) {
+  const wp = data.workPlanSummary || {};
+  document.getElementById('wsReportHeader').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.85rem 1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)">
+      <div><strong>${wp.title || '30-Day Work Plan'}</strong><div style="font-size:0.76rem;color:var(--grey)">Active Day ${wp.currentDay || 1} of ${wp.totalDays || 30} • ${wp.activeDayTitle || ''}</div></div>
+      <span class="badge badge-green">${wp.overallProgress || 0}% Overall</span>
+    </div>`;
+
+  const gEl = document.getElementById('wsSkillGapsList');
+  gEl.innerHTML = (data.skillGaps && data.skillGaps.length) ? data.skillGaps.map(g => `
+    <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
+      <span><strong>${g.skill}</strong> (${g.currentLevel}% / ${g.requiredLevel}%)</span>
+      <span class="badge ${g.gapCategory === 'Critical' ? 'badge-red' : 'badge-amber'}">-${g.gapSize}%</span>
+    </div>`).join('') : '<p style="font-size:0.8rem;color:var(--grey)">No active skill gaps recorded.</p>';
+
+  const aEl = document.getElementById('wsAssessmentsList');
+  aEl.innerHTML = (data.assessments && data.assessments.length) ? data.assessments.map(a => `
+    <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
+      <span>${a.title} <small style="color:var(--grey)">(${a.date})</small></span>
+      <span class="badge badge-navy">${Math.round(a.percentageScore)}%</span>
+    </div>`).join('') : '<p style="font-size:0.8rem;color:var(--grey)">No completed diagnostic attempts yet.</p>';
+
+  const tEl = document.getElementById('wsActivePlanBox');
+  const tasks = wp.activeDayTasks || [];
+  tEl.innerHTML = tasks.length ? tasks.map(t => `
+    <div style="padding:0.65rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:0.5rem;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:0.82rem;color:var(--navy)">${t.title}</strong>
+        <span class="badge ${t.status === 'Approved' ? 'badge-green' : t.status === 'Submitted' ? 'badge-amber' : 'badge-grey'}">${t.status}</span>
+      </div>
+      <div style="font-size:0.72rem;color:var(--grey)">${t.taskType} • ${t.estimatedMinutes} min</div>
+    </div>`).join('') : '<p style="font-size:0.8rem;color:var(--grey)">No tasks for active day.</p>';
+}
+
+function renderFeedbacks(list) {
+  const el = document.getElementById('feedbackHistoryList');
+  el.innerHTML = list.length ? list.map(f => `
+    <div style="padding:0.9rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:0.65rem;background:#fff">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem">
+        <span class="badge badge-green">Rating: ${f.rating}/5 ★</span>
+        <span style="font-size:0.72rem;color:var(--grey)">${f.createdAt}</span>
+      </div>
+      <p style="font-size:0.84rem;color:var(--navy);margin:0 0 0.35rem;font-weight:600">${f.comments}</p>
+      ${f.improvementSuggestions ? `<p style="font-size:0.79rem;color:var(--charcoal);margin:0"><strong>Next Steps:</strong> ${f.improvementSuggestions}</p>` : ''}
+    </div>`).join('') : '<p style="font-size:0.82rem;color:var(--grey)">No feedback submitted yet.</p>';
+}
+
+function emitTyping() {
+  if (chatConn && activeConvId && currentUser) {
+    chatConn.invoke('SendTyping', activeConvId, currentUser.name).catch(() => {});
+  }
+}
+
+async function sendWsMessage(e) {
+  e.preventDefault();
+  if (!activeConvId) return;
+  const text = document.getElementById('chatInput').value.trim();
+  if (!text) return;
+  const attach = document.getElementById('chatAttachUrl').value.trim() || null;
+  const msgType = document.getElementById('chatMsgType').value;
+
+  const res = await api.sendWorkspaceMessage(activeConvId, { messageText: text, attachmentUrl: attach, messageType: msgType });
+  if (res && res.success) {
+    document.getElementById('chatInput').value = '';
+    document.getElementById('chatAttachUrl').value = '';
+    await refreshConversationDetail();
+  } else {
+    api.showToast(res?.message || 'Unable to send message.', 'error');
+  }
+}
+
+async function proposeSlot(e) {
+  e.preventDefault();
+  if (!activeConvId) return;
+  const res = await api.proposeWorkspaceSession(activeConvId, {
+    topic: document.getElementById('propTopic').value.trim(),
+    proposedDate: document.getElementById('propDate').value,
+    proposedTime: document.getElementById('propTime').value
+  });
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    document.getElementById('propTopic').value = '';
+    await Promise.all([refreshConversationDetail(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Could not propose slot.', 'error');
+  }
+}
+
+async function respondProposalAction(id, decision) {
+  const res = await api.respondSessionProposal(id, decision);
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    await Promise.all([refreshConversationDetail(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Action failed.', 'error');
+  }
+}
+
+async function completeSessionAction(id) {
+  const res = await api.completeWorkspaceSession(id, 'Session completed via Mentorship Workspace.');
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    await Promise.all([refreshConversationDetail(), api.refreshNotifications()]);
+  }
+}
+
+async function submitFeedbackForm(e) {
+  e.preventDefault();
+  if (!activeConvId) return;
+  const res = await api.submitMentorFeedback(activeConvId, {
+    comments: document.getElementById('fbComments').value.trim(),
+    improvementSuggestions: document.getElementById('fbSuggestions').value.trim(),
+    rating: parseInt(document.getElementById('fbRating').value || '5', 10),
+    nextActionTaskTitle: document.getElementById('fbActionTask').value.trim() || null
+  });
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    e.target.reset();
+    await Promise.all([refreshConversationDetail(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to submit feedback.', 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  currentUser = api.initProfile(['Student', 'Mentor']);
+  if (!currentUser) return;
+
+  if (currentUser.role === 'Mentor') {
+    document.getElementById('wsRoleSub').textContent = 'Mentor / Counsellor';
+  }
+
+  document.getElementById('propDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+  await loadConversations();
+  const params = new URLSearchParams(window.location.search);
+  const reqConv = parseInt(params.get('convId') || '0', 10);
+  if (reqConv && conversations.some(c => c.id === reqConv)) {
+    await selectConversation(reqConv);
+  } else if (conversations.length) {
+    await selectConversation(conversations[0].id);
+  }
+
+  const h = window.location.hash.replace('#', '');
+  if (h && ['chat', 'sessions', 'workplan', 'feedback'].includes(h)) {
+    switchWsTab(h);
+  }
+
+  window.addEventListener('careerai:notification', () => {
+    loadConversations();
+    if (activeConvId) refreshConversationDetail();
+  });
+});
+</script>
+</body>
+</html>

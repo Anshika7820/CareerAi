@@ -1,0 +1,225 @@
+@model AssessmentViewModel
+@{ ViewData["Title"] = "Candidate Diagnostic Assessment"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- ── Assessment Header ── -->
+        <div class="matrix-card-hover p-3 mb-4 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0 fw-700">@Model.Assessment.Title</h5>
+                    <span class="badge" style="background: rgba(108,99,255,0.2); color: var(--primary-light);">
+                        @Model.Assessment.Category &bull; @Model.Assessment.Difficulty
+                    </span>
+                </div>
+                <div class="text-secondary-custom small mt-1">
+                    Question <span id="currentQNum" class="fw-700 text-white">1</span> of @Model.Questions.Count &bull; Strict Server Anti-Tamper Timer
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 px-3 py-2 rounded" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <i class="far fa-clock" style="color: var(--primary-light);"></i>
+                <span id="timer" class="fw-800 fs-5 font-monospace text-primary-light">00:00</span>
+            </div>
+        </div>
+
+        <!-- ── Progress Indicator ── -->
+        <div class="progress mb-4" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 4px;">
+            <div id="progressBar" class="progress-bar" style="width: 0%; background: var(--primary); transition: width 0.3s ease;"></div>
+        </div>
+
+        <!-- ── Question Form ── -->
+        <form id="assessmentForm" asp-action="Submit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="attemptId" value="@Model.Attempt.Id" />
+
+            @{ int qIndex = 0; }
+            @foreach (var q in Model.Questions)
+            {
+                <div class="question-container" id="q_@qIndex" style="display:@(qIndex == 0 ? "block" : "none")">
+                    <div class="matrix-card-hover p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge" style="background: rgba(255,255,255,0.08); color: var(--text-secondary);">
+                                @(q.Skill?.Name ?? "General Domain") &bull; @q.Difficulty Tier
+                            </span>
+                            <span class="small text-muted-custom">@q.Points Points</span>
+                        </div>
+
+                        <h5 class="mb-4 fw-600" style="line-height: 1.5;">@q.QuestionText</h5>
+
+                        @if (!string.IsNullOrEmpty(q.CodeSnippet) || q.QuestionType == "OutputPrediction")
+                        {
+                            <div class="p-3 mb-4 rounded font-monospace small" style="background: #080C16; border: 1px solid rgba(255,255,255,0.1); color: #38BDF8; white-space: pre-wrap;">
+@q.CodeSnippet
+                            </div>
+                        }
+
+                        @if (q.QuestionType == "CodeChallenge")
+                        {
+                            <div class="code-editor-wrapper mb-4">
+                                <div class="code-editor-header">
+                                    <div class="code-editor-dots">
+                                        <span style="background: #EF4444;"></span>
+                                        <span style="background: #F59E0B;"></span>
+                                        <span style="background: #10B981;"></span>
+                                    </div>
+                                    <span class="small text-muted-custom font-monospace">Solution Playground &bull; Sandbox</span>
+                                    <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="runCodeTest(@q.Id)">
+                                        <i class="fas fa-play me-1"></i>Run Sandbox
+                                    </button>
+                                </div>
+                                <textarea name="code_@q.Id" id="codeEditor_@q.Id" class="code-textarea" placeholder="// Write or modify solution code here...
+public int SolveProblem(int[] arr) {
+    return arr.Length;
+}">@(q.CodeSnippet ?? "// Write your solution here")</textarea>
+                                <div class="terminal-output" id="terminalOutput_@q.Id">
+[Sandbox Ready] Click 'Run Sandbox' to verify execution before submission.
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Standard MCQ / Output Prediction Options -->
+                            <div class="d-flex flex-column gap-2 options-list">
+                                @{ char optChar = 'A'; }
+                                @foreach (var opt in q.Options.OrderBy(o => o.OrderIndex))
+                                {
+                                    <label class="option-label p-3 rounded d-flex align-items-center gap-3" 
+                                           style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: all 0.2s;">
+                                        <input type="radio" name="q_@q.Id" value="@opt.Id" class="form-check-input mt-0" onchange="selectOption(this)" />
+                                        <span class="fw-700 text-primary-light">@optChar.</span>
+                                        <span>@opt.OptionText</span>
+                                    </label>
+                                    optChar++;
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-outline-light px-4" onclick="prevQ()" @(qIndex == 0 ? "disabled" : "")>
+                            <i class="fas fa-arrow-left me-2"></i>Previous
+                        </button>
+
+                        <div class="d-flex gap-2">
+                            @if (qIndex == Model.Questions.Count - 1)
+                            {
+                                <button type="button" class="btn btn-success px-4 fw-600" onclick="submitAssessment()">
+                                    <i class="fas fa-check-circle me-2"></i>Submit Diagnostic
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-primary px-4 fw-600" onclick="nextQ()">
+                                    Next<i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                qIndex++;
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const totalQ = @Model.Questions.Count;
+    let currentQ = 0;
+
+    // Strict Anti-Tamper Timer
+    const durationMins = @Model.Assessment.DurationMinutes;
+    const startedAt = new Date('@Model.Attempt.StartedAt.ToString("O")').getTime();
+
+    function updateTimer() {
+        const now = new Date().getTime();
+        const diff = now - startedAt;
+        const remaining = (durationMins * 60 * 1000) - diff;
+
+        if (remaining <= 0) {
+            document.getElementById('timer').innerText = "00:00";
+            document.getElementById('timer').style.color = "#EF4444";
+            submitAssessment();
+            return;
+        }
+
+        const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((remaining % (1000 * 60)) / 1000);
+
+        document.getElementById('timer').innerText =
+            (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+
+        if (remaining < 120000) { // Under 2 mins
+            document.getElementById('timer').style.color = "#EF4444";
+        }
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // UI Updates
+    function updateUI() {
+        for (let i = 0; i < totalQ; i++) {
+            const el = document.getElementById('q_' + i);
+            if (el) el.style.display = (i === currentQ) ? 'block' : 'none';
+        }
+        document.getElementById('currentQNum').innerText = currentQ + 1;
+        const percent = Math.round(((currentQ + 1) / totalQ) * 100);
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function nextQ() {
+        if (currentQ < totalQ - 1) {
+            currentQ++;
+            updateUI();
+        }
+    }
+
+    function prevQ() {
+        if (currentQ > 0) {
+            currentQ--;
+            updateUI();
+        }
+    }
+
+    function selectOption(radio) {
+        const parent = radio.closest('.options-list');
+        parent.querySelectorAll('.option-label').forEach(lbl => {
+            lbl.style.borderColor = 'rgba(255,255,255,0.08)';
+            lbl.style.background = 'rgba(255,255,255,0.03)';
+        });
+        const activeLabel = radio.closest('.option-label');
+        activeLabel.style.borderColor = 'var(--primary)';
+        activeLabel.style.background = 'rgba(108,99,255,0.15)';
+    }
+
+    function submitAssessment() {
+        if (confirm('Are you ready to submit your diagnostic assessment? Server will score your answers.')) {
+            document.getElementById('assessmentForm').submit();
+        }
+    }
+
+    // Code Runner Sandbox
+    async function runCodeTest(qId) {
+        const terminal = document.getElementById('terminalOutput_' + qId);
+        const code = document.getElementById('codeEditor_' + qId).value;
+
+        terminal.textContent = '[Executing in Isolated Sandbox...]';
+
+        try {
+            const res = await fetch('/Assessment/RunSampleCode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ questionId: qId, code: code, input: 'default_test' })
+            });
+            const data = await res.json();
+            terminal.textContent = data.output;
+        } catch (e) {
+            terminal.textContent = '[Runner Error]: Failed to contact sandbox execution environment.';
+        }
+    }
+
+    updateUI();
+</script>
+}

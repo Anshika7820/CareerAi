@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentor Dashboard — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Mentor / Counsellor</span></div></div>
+  <nav class="sidebar-nav" id="mentorSidebarNav">
+    <div class="sidebar-section">Main</div>
+    <a href="javascript:void(0)" class="nav-item active" data-sec="overview" onclick="showMentorSection('overview',this)"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="workplans" onclick="showMentorSection('workplans',this)"><i class="fas fa-calendar-check"></i> Work Plan Manager</a>
+    <a href="counsellor.html" class="nav-item"><i class="fas fa-users"></i> Student Oversight</a>
+    <div class="sidebar-section">Sessions</div>
+    <a href="javascript:void(0)" class="nav-item" data-sec="requests" onclick="showMentorSection('requests',this)"><i class="fas fa-inbox"></i> Requests <span class="badge badge-amber" id="reqBadge" style="margin-left:auto">0</span></a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="scheduled" onclick="showMentorSection('scheduled',this)"><i class="fas fa-calendar-alt"></i> Scheduled</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="completed" onclick="showMentorSection('completed',this)"><i class="fas fa-check-circle"></i> Completed</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2 id="mentorPageHeading">Mentor Dashboard</h2><p id="todayDate">Welcome back</p></div>
+    <div class="topbar-right">
+      <button class="btn btn-green btn-sm" onclick="showMentorSection('requests')"><i class="fas fa-inbox"></i> View Requests</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-mentor" id="navRoleBadge">Mentor</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- Approval Banner (shown if newly registered & unapproved) -->
+    <div id="approvalNotice" class="card hidden" style="margin-bottom:1.5rem;border-left:4px solid var(--amber);background:var(--amber-subtle)">
+      <div class="card-body" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:0.75rem">
+        <i class="fas fa-clock" style="color:var(--amber);font-size:1.2rem"></i>
+        <div>
+          <strong style="color:var(--navy)">Pending Administrator Approval</strong>
+          <p style="margin:0;font-size:0.82rem;color:var(--charcoal)">Your mentor profile is currently awaiting review by an administrator before students can book sessions with you.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW STATS -->
+    <div id="msec-stats" class="mentor-sec">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-label">Active Mentees</div><div class="stat-value green" id="statActiveStudents">0</div><div class="stat-sub">Accepted sessions</div></div>
+        <div class="stat-card"><div class="stat-label">Total Sessions</div><div class="stat-value" id="statTotalSessions">0</div><div class="stat-sub">Completed &amp; scheduled</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Requests</div><div class="stat-value" style="color:#D97706" id="statReqCount">0</div><div class="stat-sub">Awaiting your confirmation</div></div>
+        <div class="stat-card"><div class="stat-label">Earnings (Razorpay)</div><div class="stat-value green" id="statEarnings">₹0</div><div class="stat-sub">Verified test payments</div></div>
+      </div>
+    </div>
+
+    <!-- REQUESTS & UPCOMING -->
+    <div class="grid-2 mentor-sec" id="msec-main-grid" style="gap:1.5rem;margin-bottom:1.5rem">
+      <div class="card" id="msec-requests-card">
+        <div class="card-header-bar"><div><h4>Incoming Paid Booking Requests</h4><p>Students who completed Razorpay payment</p></div></div>
+        <div class="card-body" id="requestsList"></div>
+      </div>
+
+      <div class="card" id="msec-scheduled-card">
+        <div class="card-header-bar"><div><h4>Upcoming Sessions</h4><p>Confirmed counselling meetings</p></div></div>
+        <div class="card-body" id="upcomingList"></div>
+      </div>
+    </div>
+
+    <!-- MY STUDENTS TABLE -->
+    <div class="card mentor-sec" id="msec-students">
+      <div class="card-header-bar">
+        <div><h4>My Students</h4><p>Students accepted into your mentorship</p></div>
+        <input type="search" class="form-control" placeholder="Search students..." style="width:180px" oninput="filterMentorStudents(this.value)">
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Career Goal</th><th>Readiness</th><th>Last Session</th><th>Progress</th><th>Actions</th></tr></thead>
+          <tbody id="studentsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPLETED SESSIONS -->
+    <div class="card mentor-sec hidden" id="msec-completed">
+      <div class="card-header-bar"><div><h4>Completed Counselling Sessions</h4><p>Past session logs and outcomes</p></div></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Topic</th><th>Date</th><th>Duration</th><th>Outcome</th></tr></thead>
+          <tbody id="completedTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MENTOR PROFILE -->
+    <div class="card mentor-sec hidden" id="msec-profile">
+      <div class="card-header-bar"><div><h4>Mentor Professional Profile</h4><p>Details visible to students</p></div></div>
+      <div class="card-body">
+        <form onsubmit="saveMentorProfile(event)">
+          <div class="grid-2" style="gap:1rem">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="mpName" class="form-control" value="Rahul Sharma"></div>
+            <div class="form-group"><label class="form-label">Designation</label><input type="text" id="mpTitle" class="form-control" value="Senior Software Engineer"></div>
+            <div class="form-group"><label class="form-label">Company / Organization</label><input type="text" id="mpCompany" class="form-control" value="TCS"></div>
+            <div class="form-group"><label class="form-label">Years of Experience</label><input type="number" id="mpExp" class="form-control" value="6"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Areas of Expertise</label><input type="text" id="mpExpTags" class="form-control" value="C#, ASP.NET Core, SQL, System Design, REST APIs"></div>
+          <div class="form-group"><label class="form-label">Professional Bio</label><textarea id="mpBio" class="form-control" rows="3">Experienced software engineer passionate about mentoring students in system design and career readiness.</textarea></div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div class="card mentor-sec hidden" id="msec-availability">
+      <div class="card-header-bar"><div><h4>Weekly Counselling Availability</h4><p>Choose days &amp; time slots students can book</p></div></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.25rem" id="availGrid"></div>
+        <button class="btn btn-green" onclick="api.showToast('Availability schedule saved!','success')"><i class="fas fa-save"></i> Save Availability</button>
+      </div>
+    </div>
+
+    <!-- WORK PLAN MANAGER -->
+    <div class="mentor-sec hidden" id="msec-workplans">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header-bar">
+          <div>
+            <h4>Student Daily Work Plan &amp; Skill Gap Oversight</h4>
+            <p>Review student skill gaps, inspect daily progress, approve submissions, or assign custom tasks</p>
+          </div>
+          <select id="wpStudentSelect" class="form-select" style="width:260px" onchange="renderMentorSelectedWorkPlan()"></select>
+        </div>
+        <div class="card-body">
+          <div id="wpStudentSummary" style="margin-bottom:1.25rem"></div>
+          <div class="grid-2" style="gap:1.5rem;align-items:start">
+            <div>
+              <h5 style="font-size:0.85rem;font-weight:800;color:var(--navy);margin-bottom:0.75rem;text-transform:uppercase">Skill Gap Report (0–5 &amp; Verify)</h5>
+              <div id="wpStudentGaps" style="margin-bottom:1rem"></div>
+              <form onsubmit="submitMentorVerifySkill(event)" style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:0.65rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <select id="mvSkillId" class="form-select" style="flex:1;min-width:130px"></select>
+                <select id="mvLevel" class="form-select" style="width:140px">
+                  <option value="1">Lv 1 Beginner</option>
+                  <option value="2">Lv 2 Basic</option>
+                  <option value="3">Lv 3 Intermediate</option>
+                  <option value="4" selected>Lv 4 Advanced</option>
+                  <option value="5">Lv 5 Expert</option>
+                </select>
+                <button type="submit" class="btn btn-green btn-sm"><i class="fas fa-award"></i> Verify Skill</button>
+              </form>
+              <h5 style="font-size:0.85rem;font-weight:800;color:var(--navy);margin-bottom:0.75rem;text-transform:uppercase">Pending Task Submissions</h5>
+              <div id="wpReviewQueue"></div>
+            </div>
+            <div>
+              <div class="card" style="border:1px solid var(--border);box-shadow:none;margin-bottom:1rem">
+                <div class="card-header-bar"><div><h4>Assign Custom Work Plan Task</h4><p>Adds directly to student's daily action plan</p></div></div>
+                <div class="card-body">
+                  <form onsubmit="submitMentorAddTask(event)">
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Day Number (1-30)</label><input type="number" id="mTaskDay" class="form-control" min="1" max="30" value="1" required></div>
+                      <div class="form-group"><label class="form-label">Est. Minutes</label><input type="number" id="mTaskMin" class="form-control" min="10" max="240" value="30" required></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Task Title</label><input type="text" id="mTaskTitle" class="form-control" placeholder="e.g., Build JWT Auth Middleware" required></div>
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Task Type</label>
+                        <select id="mTaskType" class="form-select"><option>Practice</option><option>Project</option><option>Concept</option><option>Assessment</option></select>
+                      </div>
+                      <div class="form-group"><label class="form-label">Priority</label>
+                        <select id="mTaskPriority" class="form-select"><option>High</option><option>Medium</option><option>Low</option></select>
+                      </div>
+                    </div>
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Related Skill</label><select id="mTaskSkill" class="form-select"></select></div>
+                      <div class="form-group"><label class="form-label">Due Date</label><input type="text" id="mTaskDue" class="form-control" placeholder="e.g., Dec 12, 2026"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Instructions / Resource Link</label><textarea id="mTaskDesc" class="form-control" rows="2" placeholder="Describe deliverables or paste resource URL..."></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-sm" id="mAddTaskBtn"><i class="fas fa-plus"></i> Assign Task to Student</button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card" style="border:1px solid var(--border);box-shadow:none">
+                <div class="card-header-bar"><div><h4>Assign Course / Resource to Student</h4><p>Supports Free, Paid, Freemium, Free Audit, or Unverified pricing</p></div></div>
+                <div class="card-body">
+                  <form onsubmit="submitMentorAssignResource(event)">
+                    <div class="form-group"><label class="form-label">Course / Resource Title</label><input type="text" id="mrTitle" class="form-control" placeholder="e.g., React Official Interactive Docs" required></div>
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Provider</label><input type="text" id="mrProvider" class="form-control" placeholder="React / Coursera / MDN" required></div>
+                      <div class="form-group"><label class="form-label">Resource Type</label>
+                        <select id="mrType" class="form-select"><option>Course</option><option>Video</option><option>Documentation</option><option>Article</option><option>Project Tutorial</option><option>Certification</option><option>Practice Exercise</option></select>
+                      </div>
+                    </div>
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Pricing Classification</label>
+                        <select id="mrPricing" class="form-select">
+                          <option value="Free">Free</option>
+                          <option value="Paid">Paid</option>
+                          <option value="Freemium">Freemium</option>
+                          <option value="Free Audit">Free Audit</option>
+                          <option value="Subscription Required">Subscription Required</option>
+                          <option value="Price Not Verified">Price Not Verified</option>
+                        </select>
+                      </div>
+                      <div class="form-group"><label class="form-label">Price (if Paid, optional)</label><input type="number" id="mrPrice" class="form-control" min="0" step="1" placeholder="e.g., 499"></div>
+                    </div>
+                    <div class="grid-2" style="gap:0.75rem">
+                      <div class="form-group"><label class="form-label">Linked Skill</label><select id="mrSkillId" class="form-select"></select></div>
+                      <div class="form-group"><label class="form-label">Official URL</label><input type="url" id="mrUrl" class="form-control" placeholder="https://react.dev/learn" required></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Mentor Note</label><input type="text" id="mrNote" class="form-control" placeholder="Focus on hooks &amp; state management"></div>
+                    <button type="submit" class="btn btn-green btn-sm" id="mrSubmitBtn"><i class="fas fa-book-medical"></i> Assign Resource &amp; Notify</button>
+                  </form>
+                  <div id="mentorAssignedList" style="margin-top:0.85rem"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.75rem">
+              <h5 style="font-size:0.85rem;font-weight:800;color:var(--navy);margin:0;text-transform:uppercase">Inspect &amp; Manage Day Tasks</h5>
+              <select id="wpDaySelect" class="form-select" style="width:200px" onchange="renderMentorSelectedDayTasks()"></select>
+            </div>
+            <div id="wpDaysOverview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const d=new Date();document.getElementById('todayDate').textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+let requests = [];
+let upcoming = [];
+let completed = [];
+let myStudents = [];
+
+function renderRequests(){
+  document.getElementById('reqBadge').textContent = requests.length;
+  document.getElementById('statReqCount').textContent = requests.length;
+  const el = document.getElementById('requestsList');
+  if(!requests.length){ el.innerHTML='<p style="text-align:center;padding:1.5rem;color:var(--grey)">No pending student requests right now.</p>'; return; }
+  el.innerHTML = requests.map((r)=>`
+    <div style="padding:0.9rem 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem">
+        <div style="width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${r.studentName.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:0.85rem;color:var(--navy)">${r.studentName} <span class="badge ${r.amountInr>0?'badge-green':'badge-navy'}" style="margin-left:4px">${r.amountInr>0 ? 'Paid ₹' + r.amountInr : 'Direct Request'}</span></div>
+          <div style="font-size:0.72rem;color:var(--grey)">${r.goal} &bull; ${r.type} &bull; ${r.preferredDate} (${r.preferredTime})</div>
+        </div>
+        <span style="font-size:0.7rem;color:var(--grey)">${r.date}</span>
+      </div>
+      <p style="font-size:0.78rem;margin-bottom:0.45rem;padding-left:2.6rem">"${r.message}" <code style="font-size:0.7rem">(${r.paymentId})</code></p>
+      ${(r.topGaps && r.topGaps.length) ? `<div style="padding-left:2.6rem;margin-bottom:0.55rem;display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center"><span style="font-size:0.7rem;color:var(--grey)">Skill Gaps:</span>${r.topGaps.map(g=>`<span class="chip">${g.skill} (-${g.gapSize}%)</span>`).join('')}</div>` : ''}
+      <div style="display:flex;gap:0.4rem;padding-left:2.6rem;flex-wrap:wrap">
+        <button class="btn btn-green btn-sm" onclick="respondReq(${r.id}, 'accept')"><i class="fas fa-check"></i> Accept &amp; Open Workspace</button>
+        <button class="btn btn-outline btn-sm" onclick="declineWithReason(${r.id})"><i class="fas fa-times"></i> Decline</button>
+        <button class="btn btn-ghost btn-sm" onclick="inspectStudentReport(${r.studentProfileId || 0})"><i class="fas fa-chart-bar"></i> View Report</button>
+      </div>
+    </div>`).join('');
+}
+
+async function inspectStudentReport(studentProfileId) {
+  showMentorSection('workplans');
+  const sel = document.getElementById('wpStudentSelect');
+  if (sel && studentProfileId) {
+    sel.value = String(studentProfileId);
+    renderMentorSelectedWorkPlan();
+  }
+}
+
+async function declineWithReason(id) {
+  const reason = prompt('Optional reason for declining this mentorship request:', 'Currently at full capacity for this slot — please try another mentor or slot.') || '';
+  await respondReq(id, 'reject', reason);
+}
+
+async function respondReq(id, action, reason = ''){
+  const res = await api.respondMentorshipRequest(id, action, reason);
+  if(res && res.success){
+    api.showToast(action === 'accept' ? 'Accepted! Mentorship Workspace activated & student notified!' : 'Request declined & student notified.', action === 'accept' ? 'success' : 'warning');
+    await Promise.all([loadMentorData(), api.refreshNotifications()]);
+  } else {
+    api.showToast('Unable to update request.', 'error');
+  }
+}
+
+function renderUpcoming(){
+  const el = document.getElementById('upcomingList');
+  if(!upcoming.length){ el.innerHTML='<p style="text-align:center;padding:1.5rem;color:var(--grey)">No scheduled sessions yet. Accept a pending request to schedule.</p>'; return; }
+  el.innerHTML = upcoming.map((s)=>`
+    <div style="padding:0.9rem 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:0.6rem">
+        <div style="width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${s.studentName.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:0.85rem;color:var(--navy)">${s.studentName}</div>
+          <div style="font-size:0.72rem;color:var(--grey)">${s.type} &bull; ${s.duration}</div>
+          <div style="font-size:0.72rem;color:var(--green);font-weight:600"><i class="fas fa-calendar"></i> ${s.date} &bull; ${s.time}</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="api.showToast('Meeting link copied: ${s.meetingLink || 'https://meet.careerpath.edu'}','success')"><i class="fas fa-video"></i> Join</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderCompleted(){
+  const el = document.getElementById('completedTable');
+  if(!completed.length){ el.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--grey);padding:1.5rem">No completed sessions recorded yet.</td></tr>'; return; }
+  el.innerHTML = completed.map(c => `<tr><td><strong>${c.studentName}</strong></td><td>${c.type}</td><td style="color:var(--grey)">${c.date}</td><td>${c.duration}</td><td><span class="badge badge-green">Completed</span></td></tr>`).join('');
+}
+
+function renderMentorStudents(q=''){
+  const list = q ? myStudents.filter(s => s.name.toLowerCase().includes(q.toLowerCase()) || s.goal.toLowerCase().includes(q.toLowerCase())) : myStudents;
+  const tbody = document.getElementById('studentsTable');
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No active mentees yet. Accept a booking request above!</td></tr>'; return; }
+  tbody.innerHTML = list.map(s => {
+    return `<tr>
+      <td><strong>${s.name}</strong><div style="font-size:0.72rem;color:var(--grey)">${s.email||''}</div></td>
+      <td style="color:var(--grey)">${s.goal}</td>
+      <td><div style="display:flex;align-items:center;gap:0.5rem"><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${s.readiness}%"></div></div><span style="font-size:0.78rem">${s.readiness}%</span></div></td>
+      <td style="color:var(--grey)">${s.lastSession}</td>
+      <td><span class="badge badge-navy">${s.progress}</span></td>
+      <td><div style="display:flex;gap:0.4rem">
+        <a href="mentorship-workspace.html${s.conversationId ? '?convId=' + s.conversationId : ''}" class="btn btn-green btn-sm"><i class="fas fa-comments"></i> Workspace</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="inspectStudentReport(${s.studentProfileId || 0})"><i class="fas fa-tasks"></i> Work Plan</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function filterMentorStudents(q){ renderMentorStudents(q); }
+
+function renderAvailability(){
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('availGrid').innerHTML = days.map((day,i) => `
+    <div style="padding:0.9rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)">
+      <label style="display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--navy);cursor:pointer;margin-bottom:0.5rem">
+        <span>${day}</span>
+        <input type="checkbox" ${i<5?'checked':''} style="accent-color:var(--green)">
+      </label>
+      <div style="font-size:0.78rem;color:var(--grey)">04:00 PM – 07:00 PM</div>
+    </div>`).join('');
+}
+
+function saveMentorProfile(e){
+  e.preventDefault();
+  api.showToast('Mentor profile updated!','success');
+}
+
+function showMentorSection(sec, linkEl){
+  document.querySelectorAll('#mentorSidebarNav .nav-item').forEach(a => a.classList.remove('active'));
+  if(linkEl){ linkEl.classList.add('active'); }
+  else {
+    const match = document.querySelector(`#mentorSidebarNav .nav-item[data-sec="${sec}"]`);
+    if(match) match.classList.add('active');
+  }
+
+  const titles = {
+    overview: 'Mentor Dashboard', workplans: 'Student Work Plan Manager', requests: 'Mentorship Requests',
+    scheduled: 'Scheduled Sessions', completed: 'Completed Sessions',
+    profile: 'My Mentor Profile', availability: 'Availability Settings'
+  };
+  document.getElementById('mentorPageHeading').textContent = titles[sec] || 'Mentor Dashboard';
+
+  document.querySelectorAll('.mentor-sec').forEach(el => el.classList.add('hidden'));
+  document.getElementById('msec-requests-card').classList.remove('hidden');
+  document.getElementById('msec-scheduled-card').classList.remove('hidden');
+
+  if(sec === 'overview'){
+    document.getElementById('msec-stats').classList.remove('hidden');
+    document.getElementById('msec-main-grid').classList.remove('hidden');
+    document.getElementById('msec-students').classList.remove('hidden');
+  } else if(sec === 'requests'){
+    document.getElementById('msec-main-grid').classList.remove('hidden');
+    document.getElementById('msec-scheduled-card').classList.add('hidden');
+  } else if(sec === 'scheduled'){
+    document.getElementById('msec-main-grid').classList.remove('hidden');
+    document.getElementById('msec-requests-card').classList.add('hidden');
+  } else {
+    document.getElementById('msec-' + sec)?.classList.remove('hidden');
+    if (sec === 'workplans') loadMentorWorkPlans();
+  }
+}
+
+async function loadMentorData(){
+  const data = await api.getMentorDashboard();
+  if(data && data.success){
+    if(data.isApproved === false){
+      document.getElementById('approvalNotice').classList.remove('hidden');
+    } else {
+      document.getElementById('approvalNotice').classList.add('hidden');
+    }
+    document.getElementById('statActiveStudents').textContent = data.stats.activeStudents;
+    document.getElementById('statTotalSessions').textContent = data.stats.totalSessions;
+    document.getElementById('statReqCount').textContent = data.stats.pendingCount;
+    document.getElementById('statEarnings').textContent = '₹' + (data.stats.earningsInr || 0);
+    requests = data.pendingRequests || [];
+    upcoming = data.scheduledSessions || [];
+    completed = data.completedSessions || [];
+    myStudents = data.students || [];
+  } else {
+    api.showToast(data?.message || 'Unable to reach Mentor API right now — retrying automatically.', 'warning');
+  }
+  renderRequests();
+  renderUpcoming();
+  renderCompleted();
+  renderMentorStudents();
+  await loadMentorWorkPlans();
+}
+
+let mentorWorkPlans = [];
+
+async function loadMentorWorkPlans(){
+  const res = await api.getMentorWorkPlans();
+  if(res && res.success){
+    mentorWorkPlans = res.students || [];
+  } else {
+    mentorWorkPlans = [];
+  }
+  const sel = document.getElementById('wpStudentSelect');
+  if(!sel) return;
+  if(!mentorWorkPlans.length){
+    sel.innerHTML = '<option value="">No student work plans found</option>';
+    renderMentorSelectedWorkPlan();
+    return;
+  }
+  const prev = sel.value;
+  sel.innerHTML = mentorWorkPlans.map(s => `<option value="${s.studentProfileId}">${s.studentName} — ${s.careerGoal} (Day ${s.workPlan?.currentDay || 1}/30)</option>`).join('');
+  if(prev && mentorWorkPlans.some(s => String(s.studentProfileId) === prev)) sel.value = prev;
+  renderMentorSelectedWorkPlan();
+}
+
+function renderMentorSelectedWorkPlan(){
+  const sel = document.getElementById('wpStudentSelect');
+  const sid = sel ? parseInt(sel.value, 10) : 0;
+  const student = mentorWorkPlans.find(s => s.studentProfileId === sid) || mentorWorkPlans[0];
+  const summaryEl = document.getElementById('wpStudentSummary');
+  const gapsEl = document.getElementById('wpStudentGaps');
+  const queueEl = document.getElementById('wpReviewQueue');
+  const daysEl = document.getElementById('wpDaysOverview');
+  if(!student){
+    if(summaryEl) summaryEl.innerHTML = '<p style="color:var(--grey);margin:0">No students enrolled yet.</p>';
+    if(gapsEl) gapsEl.innerHTML = '';
+    if(queueEl) queueEl.innerHTML = '';
+    if(daysEl) daysEl.innerHTML = '';
+    return;
+  }
+  const wp = student.workPlan;
+  summaryEl.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)">
+      <div>
+        <strong style="font-size:0.95rem;color:var(--navy)">${student.studentName}</strong>
+        <div style="font-size:0.78rem;color:var(--grey)">${student.studentEmail} &bull; ${student.university || 'CareerPath Institute'} &bull; Target: <strong>${student.careerGoal}</strong></div>
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        <span class="badge badge-navy">${wp ? `Day ${wp.currentDay} of ${wp.totalDays}` : 'No Plan'}</span>
+        <span class="badge badge-green">${wp ? wp.overallProgress : 0}% Overall</span>
+      </div>
+    </div>`;
+
+  gapsEl.innerHTML = (student.topGaps && student.topGaps.length) ? student.topGaps.map(g => {
+    const c5 = Math.min(5, Math.ceil((g.currentLevel || 0) / 20));
+    const r5 = Math.max(1, Math.min(5, Math.ceil((g.requiredLevel || 0) / 20)));
+    return `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid var(--border)">
+      <div>
+        <strong style="font-size:0.83rem;color:var(--navy)">${g.skill}</strong>
+        <div style="font-size:0.72rem;color:var(--grey)">Level ${c5}/5 (${g.currentLevel}%) vs Expected ${r5}/5 (${g.requiredLevel}%)</div>
+      </div>
+      <span class="badge ${g.gapCategory === 'Critical' ? 'badge-red' : 'badge-amber'}">-${Math.max(0, r5 - c5)} lvl (${g.gapSize}%)</span>
+    </div>`;
+  }).join('') : '<p style="font-size:0.82rem;color:var(--grey);margin:0">No critical skill gaps flagged.</p>';
+  loadStudentAssignedResourcesForMentor(student.studentProfileId);
+
+  const allTasks = wp ? (wp.days || []).flatMap(d => (d.tasks || []).map(t => ({ ...t, dayNumber: d.dayNumber }))) : [];
+  const submitted = allTasks.filter(t => t.status === 'Submitted');
+  queueEl.innerHTML = submitted.length ? submitted.map(t => `
+    <div style="padding:0.75rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:0.65rem;background:#fff">
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem">
+        <strong style="font-size:0.84rem;color:var(--navy)">Day ${t.dayNumber}: ${t.title}</strong>
+        <span class="badge badge-amber">Submitted</span>
+      </div>
+      ${t.submissionNotes ? `<p style="font-size:0.76rem;color:var(--charcoal);margin:0 0 0.35rem">"${t.submissionNotes}"</p>` : ''}
+      ${t.submissionUrl ? `<div style="font-size:0.75rem;margin-bottom:0.5rem"><a href="${t.submissionUrl}" target="_blank" rel="noopener">${t.submissionUrl}</a></div>` : ''}
+      <div style="display:flex;gap:0.4rem">
+        <button class="btn btn-green btn-sm" onclick="reviewTaskAction(${t.id}, 'Approve')"><i class="fas fa-check"></i> Approve</button>
+        <button class="btn btn-outline btn-sm" onclick="reviewTaskAction(${t.id}, 'Needs Revision')"><i class="fas fa-redo"></i> Request Revision</button>
+      </div>
+    </div>`).join('') : '<p style="font-size:0.82rem;color:var(--grey);margin:0">No pending student submissions waiting for review.</p>';
+
+  const daySel = document.getElementById('wpDaySelect');
+  if (daySel && wp && Array.isArray(wp.days) && wp.days.length) {
+    const prevDay = parseInt(daySel.value || '0', 10);
+    daySel.innerHTML = wp.days.map(d => `<option value="${d.dayNumber}">Day ${d.dayNumber}: ${api.escapeHtml((d.title || '').replace(/^Day \d+\s*[–-]\s*/i, '').slice(0, 22))} (${d.tasksCompleted}/${d.tasksTotal})</option>`).join('');
+    daySel.value = String((prevDay && wp.days.some(d => d.dayNumber === prevDay)) ? prevDay : (wp.currentDay || 1));
+  } else if (daySel) {
+    daySel.innerHTML = '<option value="1">Day 1</option>';
+  }
+  renderMentorSelectedDayTasks();
+}
+
+function renderMentorSelectedDayTasks() {
+  const sel = document.getElementById('wpStudentSelect');
+  const sid = sel ? parseInt(sel.value, 10) : 0;
+  const student = mentorWorkPlans.find(s => s.studentProfileId === sid) || mentorWorkPlans[0];
+  const daysEl = document.getElementById('wpDaysOverview');
+  if (!daysEl) return;
+  const wp = student?.workPlan;
+  const daySel = document.getElementById('wpDaySelect');
+  const dayNum = parseInt(daySel?.value || String(wp?.currentDay || 1), 10);
+  const currentDayObj = wp ? ((wp.days || []).find(d => d.dayNumber === dayNum) || (wp.days || [])[0]) : null;
+  if(currentDayObj && currentDayObj.tasks){
+    daysEl.innerHTML = `
+      <div style="margin-bottom:0.6rem;font-weight:700;color:var(--navy);font-size:0.86rem">Day ${currentDayObj.dayNumber}: ${currentDayObj.title} (${currentDayObj.tasksCompleted}/${currentDayObj.tasksTotal} done) &bull; <span class="badge badge-grey">${currentDayObj.status}</span></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Task</th><th>Type</th><th>Duration</th><th>Priority</th><th>Status</th><th>Mentor Actions</th></tr></thead><tbody>` +
+      currentDayObj.tasks.map(t => `<tr>
+        <td><strong>${api.escapeHtml(t.title)}</strong>${t.mentorFeedback ? `<div style="font-size:0.72rem;color:var(--green-dark)">Note: ${api.escapeHtml(t.mentorFeedback)}</div>` : ''}</td>
+        <td><span class="badge badge-navy">${api.escapeHtml(t.taskType)}</span></td>
+        <td>${t.estimatedMinutes} min</td>
+        <td>${api.escapeHtml(t.priority)}</td>
+        <td><span class="badge ${t.status === 'Approved' ? 'badge-green' : t.status === 'Submitted' ? 'badge-amber' : t.status === 'Needs Revision' ? 'badge-red' : 'badge-grey'}">${api.escapeHtml(t.status)}</span></td>
+        <td>
+          <div style="display:flex;gap:0.3rem;flex-wrap:wrap">
+            ${t.status !== 'Approved' ? `<button class="btn btn-green btn-sm" style="padding:0.15rem 0.45rem;font-size:0.68rem" onclick="reviewTaskAction(${t.id}, 'Approve')"><i class="fas fa-check"></i> Approve</button>` : ''}
+            ${t.status === 'Submitted' || t.status === 'In Progress' ? `<button class="btn btn-outline btn-sm" style="padding:0.15rem 0.45rem;font-size:0.68rem" onclick="reviewTaskAction(${t.id}, 'Needs Revision')"><i class="fas fa-redo"></i> Revise</button>` : ''}
+            ${(t.status === 'Available' || t.status === 'Locked') ? `<button class="btn btn-outline btn-sm" style="padding:0.15rem 0.45rem;font-size:0.68rem" onclick="mentorDeleteUnstartedTask(${t.id})"><i class="fas fa-trash"></i> Remove</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('') + '</tbody></table></div>';
+  } else {
+    daysEl.innerHTML = '<p style="font-size:0.82rem;color:var(--grey);margin:0">No active day tasks found.</p>';
+  }
+}
+
+async function submitMentorAddTask(e){
+  e.preventDefault();
+  const sid = parseInt(document.getElementById('wpStudentSelect').value, 10);
+  if(!sid){ api.showToast('Select a student first.','warning'); return; }
+  const btn = document.getElementById('mAddTaskBtn');
+  btn.disabled = true;
+  const res = await api.mentorAddWorkPlanTask({
+    studentProfileId: sid,
+    dayNumber: parseInt(document.getElementById('mTaskDay').value || '1', 10),
+    title: document.getElementById('mTaskTitle').value.trim(),
+    description: document.getElementById('mTaskDesc').value.trim() || 'Assigned by Mentor / Career Counsellor',
+    estimatedMinutes: parseInt(document.getElementById('mTaskMin').value || '30', 10),
+    priority: document.getElementById('mTaskPriority').value,
+    taskType: document.getElementById('mTaskType').value,
+    skillName: document.getElementById('mTaskSkill')?.value || null,
+    dueDate: document.getElementById('mTaskDue')?.value.trim() || null,
+    requiresSubmission: document.getElementById('mTaskType').value === 'Project'
+  });
+  btn.disabled = false;
+  if(res && res.success){
+    api.showToast(res.message || 'Task assigned & student notified!','success');
+    document.getElementById('mTaskTitle').value = '';
+    document.getElementById('mTaskDesc').value = '';
+    await Promise.all([loadMentorWorkPlans(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to assign task.','error');
+  }
+}
+
+async function loadStudentAssignedResourcesForMentor(sid) {
+  const el = document.getElementById('mentorAssignedList');
+  if (!el || !sid) return;
+  const res = await api.getMentorAssignedResources(sid);
+  const items = (res && res.success) ? (res.assignments || []) : [];
+  el.innerHTML = items.length ? `<div style="font-size:0.76rem;font-weight:700;color:var(--navy);margin-bottom:0.4rem">Assigned to this student (${items.length}):</div>` + items.slice(0, 5).map(a => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.75rem">
+      <div><strong>${api.escapeHtml(a.title)}</strong> <span class="badge badge-grey">${api.escapeHtml(a.pricingType)}</span></div>
+      <span class="badge ${a.status === 'Completed' ? 'badge-green' : 'badge-navy'}">${api.escapeHtml(a.status)}</span>
+    </div>`).join('') : '';
+}
+
+async function submitMentorAssignResource(e) {
+  e.preventDefault();
+  const sid = parseInt(document.getElementById('wpStudentSelect').value, 10);
+  if (!sid) { api.showToast('Select a student first.', 'warning'); return; }
+  const btn = document.getElementById('mrSubmitBtn');
+  btn.disabled = true;
+  const priceVal = parseFloat(document.getElementById('mrPrice').value || '');
+  const res = await api.assignMentorResource({
+    studentProfileId: sid,
+    title: document.getElementById('mrTitle').value.trim(),
+    provider: document.getElementById('mrProvider').value.trim(),
+    resourceType: document.getElementById('mrType').value,
+    pricingType: document.getElementById('mrPricing').value,
+    priceAmount: !isNaN(priceVal) && priceVal > 0 ? priceVal : null,
+    priceCurrency: 'INR',
+    skillId: parseInt(document.getElementById('mrSkillId').value || '0', 10) || null,
+    url: document.getElementById('mrUrl').value.trim(),
+    mentorNote: document.getElementById('mrNote').value.trim()
+  });
+  btn.disabled = false;
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    e.target.reset();
+    await Promise.all([loadStudentAssignedResourcesForMentor(sid), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to assign resource.', 'error');
+  }
+}
+
+async function submitMentorVerifySkill(e) {
+  e.preventDefault();
+  const sid = parseInt(document.getElementById('wpStudentSelect').value, 10);
+  const skillId = parseInt(document.getElementById('mvSkillId').value || '0', 10);
+  const level = parseInt(document.getElementById('mvLevel').value || '4', 10);
+  if (!sid || !skillId) { api.showToast('Select student and skill.', 'warning'); return; }
+  const res = await api.verifyStudentSkill(sid, { skillId, proficiencyLevel: level });
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    await Promise.all([loadMentorData(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Skill verification failed.', 'error');
+  }
+}
+
+async function mentorDeleteUnstartedTask(tid) {
+  const res = await api.deleteMentorWorkPlanTask(tid);
+  if (res && res.success) {
+    api.showToast(res.message, 'warning');
+    await loadMentorWorkPlans();
+  } else {
+    api.showToast(res?.message || 'Cannot delete completed/submitted task.', 'error');
+  }
+}
+
+async function reviewTaskAction(taskId, decision){
+  const fb = decision === 'Approve'
+    ? 'Great execution and clean deliverable — approved by Mentor.'
+    : 'Please refine edge cases and resubmit updated link.';
+  const res = await api.mentorReviewWorkPlanTask(taskId, decision, fb);
+  if(res && res.success){
+    api.showToast(res.message || 'Review saved & student notified!','success');
+    await Promise.all([loadMentorWorkPlans(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Review failed.','error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const user = api.initProfile(['Mentor']);
+  if (!user) return;
+  if (user.name) document.getElementById('mpName').value = user.name;
+  renderAvailability();
+  const allSkills = await api.getSkills();
+  if (Array.isArray(allSkills)) {
+    const mv = document.getElementById('mvSkillId');
+    const mr = document.getElementById('mrSkillId');
+    const mt = document.getElementById('mTaskSkill');
+    if (mv) mv.innerHTML = allSkills.map(s => `<option value="${s.id}">${api.escapeHtml(s.name)}</option>`).join('');
+    if (mr) mr.innerHTML = allSkills.map(s => `<option value="${s.id}">${api.escapeHtml(s.name)}</option>`).join('');
+    if (mt) mt.innerHTML = '<option value="">General</option>' + allSkills.map(s => `<option value="${api.escapeHtml(s.name)}">${api.escapeHtml(s.name)}</option>`).join('');
+  }
+  await loadMentorData();
+
+  const applyHash = () => {
+    const h = window.location.hash.replace('#','');
+    if (h && ['workplans','requests','scheduled','completed','profile','availability'].includes(h)) {
+      showMentorSection(h);
+    } else if (!h) {
+      showMentorSection('overview');
+    }
+  };
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
+
+  window.addEventListener('careerai:notification', () => loadMentorData());
+  setInterval(() => { if (!document.hidden) loadMentorData(); }, 12000);
+});
+</script>
+</body>
+</html>

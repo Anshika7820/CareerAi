@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Admin Console</span></div></div>
+  <nav class="sidebar-nav" id="adminSidebarNav">
+    <div class="sidebar-section">Overview</div>
+    <a href="javascript:void(0)" class="nav-item active" data-sec="overview" onclick="showSection('overview',this)"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="sidebar-section">Directory &amp; Mentors</div>
+    <a href="javascript:void(0)" class="nav-item" data-sec="users" onclick="showSection('users',this)"><i class="fas fa-users"></i> Users</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="mentors" onclick="showSection('mentors',this)"><i class="fas fa-user-tie"></i> Mentors <span class="badge badge-amber" id="pendingNavBadge" style="margin-left:auto">0</span></a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="requests" onclick="showSection('requests',this)"><i class="fas fa-handshake"></i> Mentorship Bookings</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="payments" onclick="showSection('payments',this)"><i class="fas fa-rupee-sign"></i> Razorpay Payments</a>
+    <div class="sidebar-section">Catalog</div>
+    <a href="javascript:void(0)" class="nav-item" data-sec="jobs" onclick="showSection('jobs',this)"><i class="fas fa-briefcase"></i> Job Profiles</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="assessments" onclick="showSection('assessments',this)"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="courses" onclick="showSection('courses',this)"><i class="fas fa-book-open"></i> Courses</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="templates" onclick="showSection('templates',this)"><i class="fas fa-calendar-alt"></i> Work Plan Templates</a>
+    <div class="sidebar-section">Monitoring</div>
+    <a href="javascript:void(0)" class="nav-item" data-sec="notifications" onclick="showSection('notifications',this)"><i class="fas fa-bell"></i> Notifications Feed</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="announcements" onclick="showSection('announcements',this)"><i class="fas fa-bullhorn"></i> Announcements</a>
+    <a href="javascript:void(0)" class="nav-item" data-sec="logs" onclick="showSection('logs',this)"><i class="fas fa-history"></i> Audit Logs</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2 id="pageHeading">Admin Dashboard</h2><p id="todayDate">Platform overview and management</p></div>
+    <div class="topbar-right">
+      <button class="btn btn-primary btn-sm" onclick="openAddUserModal('Mentor')"><i class="fas fa-user-plus"></i> Add User / Mentor</button>
+      <button class="btn btn-outline btn-sm" onclick="loadAdminData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      <button class="btn btn-green btn-sm" onclick="exportAdminReport()"><i class="fas fa-file-alt"></i> Export Report</button>
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-admin" id="navRoleBadge">Admin</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">Admin</strong>
+            <small id="dropEmail">admin@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- SECTION: OVERVIEW -->
+    <div id="sec-overview" class="admin-section">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value" id="statStudents">--</div><div class="stat-sub"><span id="statActivePlans">0</span> active 30-day plans</div></div>
+        <div class="stat-card"><div class="stat-label">Approved Mentors</div><div class="stat-value green" id="statMentors">--</div><div class="stat-sub">Active counsellors</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Approvals</div><div class="stat-value" style="color:#D97706" id="statPending">--</div><div class="stat-sub">Mentor applications</div></div>
+        <div class="stat-card"><div class="stat-label">Razorpay Revenue</div><div class="stat-value green" id="statRevenue">₹0</div><div class="stat-sub"><span id="statBookings">0</span> paid bookings (Test Mode)</div></div>
+      </div>
+
+      <div class="grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-header-bar"><h4>Student Registrations</h4><p>Growth trend</p></div>
+          <div class="card-body"><canvas id="regChart" height="190"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><h4>Career Goal Distribution</h4><p>Student target roles</p></div>
+          <div class="card-body" style="display:flex;align-items:center;justify-content:center"><canvas id="goalChart" height="190"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: MENTORS -->
+    <div id="sec-mentors" class="admin-section">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header-bar">
+          <div><h4>Pending Mentor Approvals</h4><p id="pendingSubtitle">Loading mentor requests...</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Name</th><th>Designation</th><th>Company</th><th>Expertise</th><th>Applied</th><th>Actions</th></tr></thead>
+            <tbody id="pendingTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="approvedMentorsCard" style="margin-bottom:1.5rem">
+        <div class="card-header-bar">
+          <div><h4>Approved Industry Mentors</h4><p>Active mentors available for student booking</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Name</th><th>Role &amp; Company</th><th>Experience</th><th>Fee</th><th>Rating</th><th>Sessions</th></tr></thead>
+            <tbody id="approvedMentorsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: USERS -->
+    <div id="sec-users" class="admin-section">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header-bar">
+          <div><h4>All Platform Users</h4><p>Includes seeded users, self-registrations, and Admin-added accounts</p></div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <input type="search" id="userSearchInput" class="form-control" placeholder="Search users..." style="width:180px" oninput="searchUsers(this.value)">
+            <select id="userRoleSelect" class="form-select" style="width:130px" onchange="filterUsers(this.value)">
+              <option value="all">All Roles</option>
+              <option value="Student">Students</option>
+              <option value="Mentor">Mentors</option>
+              <option value="Admin">Admins</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openAddUserModal('Student')"><i class="fas fa-plus"></i> Add Student</button>
+            <button class="btn btn-green btn-sm" onclick="openAddUserModal('Mentor')"><i class="fas fa-user-tie"></i> Add Mentor</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: MENTORSHIP BOOKINGS -->
+    <div id="sec-requests" class="admin-section">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header-bar"><div><h4>Student–Mentor Session Bookings</h4><p>Live mentorship requests across the platform</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>ID</th><th>Student</th><th>Mentor</th><th>Session Type</th><th>Requested</th><th>Status</th></tr></thead>
+            <tbody id="requestsAdminTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: RAZORPAY PAYMENTS -->
+    <div id="sec-payments" class="admin-section">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header-bar">
+          <div><h4>Razorpay Test Mode Transactions</h4><p>Live payment orders and verified session receipts</p></div>
+          <span class="badge badge-amber"><i class="fas fa-flask"></i> Razorpay Test Mode</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Order ID</th><th>Payment ID</th><th>Student</th><th>Mentor</th><th>Amount</th><th>Method</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="paymentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: SYSTEM NOTIFICATIONS MONITOR -->
+    <div id="sec-notifications" class="admin-section hidden">
+      <div class="card">
+        <div class="card-header-bar"><div><h4>System-Wide Notification Activity</h4><p>All alerts dispatched to Students, Mentors, and Admins</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Recipient</th><th>Title</th><th>Message</th><th>Type</th><th>State</th><th>Time</th></tr></thead>
+            <tbody id="sysNotifsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: JOB PROFILES -->
+    <div id="sec-jobs" class="admin-section hidden">
+      <div class="grid-2" style="gap:1.5rem;align-items:start">
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Career Roles &amp; Industry Benchmarks</h4><p>Active target job profiles from database</p></div></div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Job Title</th><th>Demand Level</th><th>Avg Salary</th><th>Description</th></tr></thead>
+              <tbody id="jobsTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Add Career Profile &amp; Skills</h4><p>Maps required skills &amp; notifies students</p></div></div>
+          <div class="card-body">
+            <form onsubmit="submitAdminCareer(event)">
+              <div class="form-group"><label class="form-label">Career Title</label><input type="text" id="acTitle" class="form-control" placeholder="e.g., AI Solutions Architect" required></div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Demand Level</label><select id="acDemand" class="form-select"><option>Very High</option><option>High</option><option>Medium</option></select></div>
+                <div class="form-group"><label class="form-label">Average Salary</label><input type="text" id="acSalary" class="form-control" placeholder="e.g., ₹12-30 LPA" required></div>
+              </div>
+              <div class="form-group"><label class="form-label">Map Required Skills (Hold Ctrl/Click)</label><select id="acSkillIds" class="form-select" multiple style="height:82px"></select></div>
+              <div class="form-group"><label class="form-label">Description</label><textarea id="acDesc" class="form-control" rows="2" required></textarea></div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add &amp; Notify Students</button>
+            </form>
+            <div class="separator"></div>
+            <form onsubmit="submitAdminSkill(event)" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+              <input type="text" id="asName" class="form-control" placeholder="New Skill (e.g., Kubernetes)" style="flex:1;min-width:140px" required>
+              <button type="submit" class="btn btn-green btn-sm"><i class="fas fa-plus"></i> Add Master Skill</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: ASSESSMENTS -->
+    <div id="sec-assessments" class="admin-section hidden">
+      <div class="grid-2" style="gap:1.5rem;align-items:start">
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Diagnostic Assessments</h4><p>Active question banks from database</p></div></div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Title</th><th>Category</th><th>Difficulty</th><th>Duration</th><th>Questions</th></tr></thead>
+              <tbody id="assessmentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Assign Diagnostic Assessment</h4><p>Broadcasts assessment notification to students</p></div></div>
+          <div class="card-body">
+            <form onsubmit="submitAdminAssessment(event)">
+              <div class="form-group"><label class="form-label">Assessment Title</label><input type="text" id="aaTitle" class="form-control" placeholder="e.g., Backend System Design Check" required></div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Category</label><select id="aaCat" class="form-select"><option>Technical</option><option>Aptitude</option></select></div>
+                <div class="form-group"><label class="form-label">Difficulty</label><select id="aaDiff" class="form-select"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+              </div>
+              <div class="form-group"><label class="form-label">Duration (Minutes)</label><input type="number" id="aaDur" class="form-control" value="25" min="10" max="90" required></div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Create &amp; Notify Students</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: COURSES -->
+    <div id="sec-courses" class="admin-section hidden">
+      <div class="grid-2" style="gap:1.5rem;align-items:start">
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Courses &amp; Learning Resources</h4><p>Database resource catalog</p></div></div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Course Title</th><th>Provider</th><th>Type</th><th>Difficulty</th><th>Hours</th><th>Cost</th></tr></thead>
+              <tbody id="coursesTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Publish Learning Resource</h4><p>Supports Free, Paid, Freemium, Audit &amp; Unverified pricing</p></div></div>
+          <div class="card-body">
+            <form onsubmit="submitAdminResource(event)">
+              <div class="form-group"><label class="form-label">Course / Resource Title</label><input type="text" id="arTitle" class="form-control" placeholder="e.g., Microservices Patterns with ASP.NET" required></div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Provider</label><input type="text" id="arProvider" class="form-control" value="Microsoft Learn" required></div>
+                <div class="form-group"><label class="form-label">Hours</label><input type="number" id="arHours" class="form-control" value="12" min="1" max="100" required></div>
+              </div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Pricing Type</label>
+                  <select id="arPricing" class="form-select">
+                    <option value="Free">Free</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Freemium">Freemium</option>
+                    <option value="Free Audit">Free Audit</option>
+                    <option value="Subscription Required">Subscription Required</option>
+                    <option value="Price Not Verified">Price Not Verified</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Price (INR, if Paid)</label><input type="number" id="arPrice" class="form-control" min="0" placeholder="Optional"></div>
+              </div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Linked Skill</label><select id="arSkillId" class="form-select"></select></div>
+                <div class="form-group"><label class="form-label">Difficulty</label><select id="arDiff" class="form-select"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+              </div>
+              <div class="form-group"><label class="form-label">Resource URL</label><input type="url" id="arUrl" class="form-control" value="https://learn.microsoft.com/en-us/training/" required></div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Publish &amp; Notify Students</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: WORK PLAN TEMPLATES -->
+    <div id="sec-templates" class="admin-section hidden">
+      <div class="grid-2" style="gap:1.5rem;align-items:start">
+        <div class="card">
+          <div class="card-header-bar">
+            <div><h4>Career Work Plan Templates</h4><p>Standard 30-day action plan blueprints</p></div>
+            <span class="badge badge-navy" id="templatesCountBadge">0 Templates</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Template Title</th><th>Target Career</th><th>Duration</th><th>Daily</th><th>Status</th></tr></thead>
+              <tbody id="templatesTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><div><h4>Create Work Plan Template</h4><p>Define reusable career roadmap blueprint</p></div></div>
+          <div class="card-body">
+            <form onsubmit="submitWorkPlanTemplate(event)">
+              <div class="form-group"><label class="form-label">Template Title</label><input type="text" id="tplTitle" class="form-control" placeholder="e.g., 30-Day DevOps Engineer Blueprint" required></div>
+              <div class="form-group"><label class="form-label">Career Role Name</label><input type="text" id="tplCareer" class="form-control" placeholder="e.g., DevOps Engineer" required></div>
+              <div class="grid-2" style="gap:0.75rem">
+                <div class="form-group"><label class="form-label">Duration (Days)</label><input type="number" id="tplDays" class="form-control" min="7" max="90" value="30" required></div>
+                <div class="form-group"><label class="form-label">Daily Minutes</label><input type="number" id="tplMinutes" class="form-control" min="30" max="360" value="120" required></div>
+              </div>
+              <div class="form-group"><label class="form-label">Summary / Focus Areas</label><textarea id="tplSummary" class="form-control" rows="2" placeholder="Weekly breakdown, projects &amp; milestones..." required></textarea></div>
+              <button type="submit" class="btn btn-primary" id="tplSubmitBtn"><i class="fas fa-plus"></i> Save Template</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: ANNOUNCEMENTS -->
+    <div id="sec-announcements" class="admin-section hidden">
+      <div class="grid-2" style="gap:1.5rem;align-items:start">
+        <div class="card">
+          <div class="card-header-bar"><h4>Publish Campus Announcement</h4></div>
+          <div class="card-body">
+            <form onsubmit="publishAnnouncement(event)">
+              <div class="form-group"><label class="form-label">Announcement Title</label><input type="text" id="annTitle" class="form-control" placeholder="e.g., Campus Placement Drive Registration" required></div>
+              <div class="form-group"><label class="form-label">Target Audience</label>
+                <select id="annAudience" class="form-select"><option>All Users</option><option>Students Only</option><option>Mentors Only</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Message</label><textarea id="annBody" class="form-control" rows="3" placeholder="Enter announcement details..." required></textarea></div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-bullhorn"></i> Publish Notice</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-bar"><h4>Active Notices</h4></div>
+          <div class="card-body" id="annList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: AUDIT LOGS -->
+    <div id="sec-logs" class="admin-section hidden">
+      <div class="card">
+        <div class="card-header-bar"><div><h4>Security &amp; Activity Audit Logs</h4><p>Recent events recorded by the backend</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Category</th><th>Details</th><th>Status</th></tr></thead>
+            <tbody id="logsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Add User / Mentor Modal -->
+<div class="modal-overlay hidden" id="addUserModal">
+  <div class="modal-box" style="max-width:480px">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.1rem">
+      <div>
+        <h4>Add New User or Mentor</h4>
+        <p style="margin:0;font-size:0.8rem;color:var(--grey)">Create an account directly in the CareerPath database</p>
+      </div>
+      <button type="button" onclick="closeAddUserModal()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--grey)"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="submitAdminAddUser(event)">
+      <div class="form-group">
+        <label class="form-label">Account Role</label>
+        <select id="auRole" class="form-select" onchange="toggleAddUserRoleFields()">
+          <option value="Mentor">Mentor / Counsellor</option>
+          <option value="Student">Student</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:0.75rem">
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="auName" class="form-control" placeholder="e.g., Neha Verma" required></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="auEmail" class="form-control" placeholder="name@institution.edu" required></div>
+      </div>
+      <div class="form-group"><label class="form-label">Temporary Password (min 6 chars + 1 digit)</label><input type="password" id="auPassword" class="form-control" placeholder="e.g., Welcome@123" required minlength="6"></div>
+
+      <div id="auStudentFields" class="hidden">
+        <div class="grid-2" style="gap:0.75rem">
+          <div class="form-group"><label class="form-label">University / College</label><input type="text" id="auUni" class="form-control" placeholder="IIT Delhi / DTU"></div>
+          <div class="form-group"><label class="form-label">Branch / Stream</label><input type="text" id="auBranch" class="form-control" placeholder="Computer Science"></div>
+        </div>
+      </div>
+
+      <div id="auMentorFields">
+        <div class="grid-2" style="gap:0.75rem">
+          <div class="form-group"><label class="form-label">Company / Org</label><input type="text" id="auCompany" class="form-control" placeholder="Microsoft, Google..."></div>
+          <div class="form-group"><label class="form-label">Job Title</label><input type="text" id="auJobTitle" class="form-control" placeholder="Senior Engineer"></div>
+        </div>
+        <div class="grid-2" style="gap:0.75rem">
+          <div class="form-group"><label class="form-label">Experience (Years)</label><input type="number" id="auExp" class="form-control" value="5" min="1" max="40"></div>
+          <div class="form-group"><label class="form-label">Approval Status</label>
+            <select id="auApprove" class="form-select"><option value="true">Auto-Approve Immediately</option><option value="false">Keep in Pending Queue</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Expertise (comma-separated)</label><input type="text" id="auExpertise" class="form-control" placeholder="Full Stack, React, System Design"></div>
+      </div>
+
+      <div style="display:flex;gap:0.6rem;margin-top:0.5rem">
+        <button type="submit" id="auSubmitBtn" class="btn btn-primary" style="flex:1"><i class="fas fa-save"></i> Create Account</button>
+        <button type="button" onclick="closeAddUserModal()" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const d=new Date();document.getElementById('todayDate').textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+new Chart(document.getElementById('regChart'),{
+  type:'bar',
+  data:{labels:['Jun','Jul','Aug','Sep','Oct','Nov'],datasets:[{label:'New Students',data:[142,189,167,234,198,284],backgroundColor:'rgba(25,54,83,0.75)',borderRadius:4}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#F1F5F9'}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('goalChart'),{
+  type:'doughnut',
+  data:{labels:['Full Stack','Data Science','DevOps','Design','Product','Others'],datasets:[{data:[38,22,14,10,8,8],backgroundColor:['#193653','#527D68','#E8EFF5','#D97706','#6B21A8','#94A3B8'],borderWidth:0}]},
+  options:{responsive:true,cutout:'65%',plugins:{legend:{position:'right',labels:{font:{size:11}}}}}
+});
+
+let users = [];
+let pendingMentors = [];
+let payments = [];
+let mentorshipRequests = [];
+let systemNotifications = [];
+let auditLogs = [];
+let usersFilter = 'all';
+let usersSearch = '';
+
+function filterUsers(r){ usersFilter=r; renderUsers(); }
+function searchUsers(q){ usersSearch=q; renderUsers(); }
+
+function renderPending(){
+  const tbody = document.getElementById('pendingTable');
+  const sub = document.getElementById('pendingSubtitle');
+  document.getElementById('pendingNavBadge').textContent = pendingMentors.length;
+  sub.textContent = `${pendingMentors.length} mentor(s) awaiting review`;
+  if(!pendingMentors.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No pending mentor approvals right now.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = pendingMentors.map(m => `
+    <tr>
+      <td><strong>${m.name}</strong><div style="font-size:0.72rem;color:var(--grey)">${m.email||''}</div></td>
+      <td style="color:var(--grey)">${m.designation}</td>
+      <td style="color:var(--grey)">${m.company}</td>
+      <td><span class="chip">${(m.expertise||'Mentoring').split(',')[0]}</span></td>
+      <td style="color:var(--grey)">${m.appliedAt||''}</td>
+      <td>
+        <div style="display:flex;gap:0.4rem">
+          <button class="btn btn-green btn-sm" onclick="approveMentorAction(${m.id},'${m.name.replace(/'/g,"\\'")}')"><i class="fas fa-check"></i> Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectMentorAction(${m.id})"><i class="fas fa-times"></i> Reject</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderUsers(){
+  let list = users;
+  if(usersFilter!=='all') list=list.filter(u=>u.role===usersFilter);
+  if(usersSearch) list=list.filter(u=>u.name.toLowerCase().includes(usersSearch.toLowerCase())||u.email.toLowerCase().includes(usersSearch.toLowerCase()));
+  const tbody = document.getElementById('usersTable');
+  if(!list.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No matching users found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="color:var(--grey)">${u.email}</td>
+      <td><span class="badge ${u.role==='Admin'?'badge-purple':u.role==='Mentor'?'badge-green':'badge-navy'}">${u.role}</span></td>
+      <td><span class="badge ${u.status==='Active'?'badge-green':'badge-red'}">${u.status}</span></td>
+      <td style="color:var(--grey)">${u.joined}</td>
+      <td>
+        <div style="display:flex;gap:0.4rem">
+          <button class="btn btn-outline btn-sm" onclick="api.showToast('${u.name} (${u.role}) — ${u.email}','success')"><i class="fas fa-eye"></i></button>
+          ${u.role!=='Admin'?`<button class="btn ${u.isActive?'btn-danger':'btn-green'} btn-sm" onclick="toggleUserAction('${u.id}')"><i class="fas ${u.isActive?'fa-ban':'fa-check'}"></i> ${u.isActive?'Suspend':'Activate'}</button>`:'<span class="badge badge-grey">Protected</span>'}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderRequestsAndPayments(){
+  const reqTbody = document.getElementById('requestsAdminTable');
+  reqTbody.innerHTML = mentorshipRequests.length ? mentorshipRequests.map(r => {
+    const sc = r.status==='Accepted'?'badge-green':r.status==='Rejected'?'badge-red':'badge-amber';
+    return `<tr><td>#${r.id}</td><td><strong>${r.studentName}</strong></td><td>${r.mentorName}</td><td>${r.topic}</td><td style="color:var(--grey)">${r.requestedAt}</td><td><span class="badge ${sc}">${r.status}</span></td></tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No mentorship requests yet.</td></tr>';
+
+  const payTbody = document.getElementById('paymentsTable');
+  payTbody.innerHTML = payments.length ? payments.map(p => `
+    <tr>
+      <td><code style="font-size:0.75rem">${p.orderId}</code></td>
+      <td><code style="font-size:0.75rem;color:var(--navy)">${p.paymentId || '-'}</code></td>
+      <td><strong>${p.studentName}</strong></td>
+      <td>${p.mentorName}</td>
+      <td><strong>₹${p.amountInr}</strong></td>
+      <td style="color:var(--grey);font-size:0.78rem">${p.paymentMethod}</td>
+      <td><span class="badge ${p.status==='Paid'?'badge-green':p.status==='Failed'?'badge-red':'badge-amber'}">${p.status}</span></td>
+      <td style="color:var(--grey)">${p.createdAt}</td>
+    </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--grey);padding:1.5rem">No Razorpay transactions yet.</td></tr>';
+
+  const notifTbody = document.getElementById('sysNotifsTable');
+  notifTbody.innerHTML = systemNotifications.length ? systemNotifications.map(n => `
+    <tr>
+      <td><strong>${n.recipient}</strong><div style="font-size:0.7rem;color:var(--grey)">${n.recipientEmail}</div></td>
+      <td><strong>${n.title}</strong></td>
+      <td style="color:var(--grey);font-size:0.78rem">${n.message || ''}</td>
+      <td><span class="badge badge-navy">${n.type}</span></td>
+      <td><span class="badge ${n.isRead?'badge-grey':'badge-green'}">${n.isRead?'Read':'Unread'}</span></td>
+      <td style="color:var(--grey)">${n.createdAt}</td>
+    </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No system notifications yet.</td></tr>';
+}
+
+function renderLogs(){
+  const tbody = document.getElementById('logsTable');
+  if(!auditLogs.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grey);padding:1.5rem">No audit logs recorded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = auditLogs.map(l => `
+    <tr>
+      <td style="color:var(--grey);white-space:nowrap">${l.timestamp}</td>
+      <td><strong>${l.userEmail || 'System'}</strong></td>
+      <td><span class="badge badge-navy">${l.action}</span></td>
+      <td style="color:var(--grey)">${l.category}</td>
+      <td style="color:var(--grey)">${l.details || '-'}</td>
+      <td><span class="badge ${l.isSuccess?'badge-green':'badge-red'}">${l.isSuccess?'Success':'Failed'}</span></td>
+    </tr>`).join('');
+}
+
+async function approveMentorAction(id, name){
+  const res = await api.approveMentor(id);
+  if(res && res.success){
+    api.showToast(`${name} approved as mentor & notified!`,'success');
+    await Promise.all([loadAdminData(), loadCatalogTables(), api.refreshNotifications()]);
+  } else { api.showToast('Unable to approve mentor.','error'); }
+}
+
+async function rejectMentorAction(id){
+  const res = await api.rejectMentor(id);
+  if(res && res.success){
+    api.showToast('Mentor request rejected.','warning');
+    await loadAdminData();
+  } else { api.showToast('Unable to reject mentor.','error'); }
+}
+
+async function toggleUserAction(id){
+  const res = await api.toggleUserStatus(id);
+  if(res && res.success){
+    api.showToast(`User status updated to ${res.status}.`,'success');
+    await loadAdminData();
+  } else { api.showToast(res?.message || 'Action failed.','error'); }
+}
+
+async function loadCatalogTables(){
+  const [jobs, assessments, courses, mentors, skills] = await Promise.all([
+    api.getCareers(), api.getAssessments(), api.getResources(), api.request('/api/mentors'), api.getSkills()
+  ]);
+  const acSk = document.getElementById('acSkillIds');
+  const arSk = document.getElementById('arSkillId');
+  if (Array.isArray(skills)) {
+    if (acSk) acSk.innerHTML = skills.map(s => `<option value="${s.id}">${api.escapeHtml(s.name)}</option>`).join('');
+    if (arSk) arSk.innerHTML = '<option value="">General</option>' + skills.map(s => `<option value="${s.id}">${api.escapeHtml(s.name)}</option>`).join('');
+  }
+  document.getElementById('jobsTable').innerHTML = (jobs || []).map(j => `
+    <tr><td>#${j.id}</td><td><strong>${j.title}</strong></td><td><span class="badge badge-green">${j.demandLevel || j.demand || 'High'}</span></td><td>${j.averageSalary || j.salary || '-'}</td><td style="color:var(--grey);font-size:0.78rem">${j.description || 'Industry benchmark profile'} (${j.skillsCount ?? 0} skills)</td></tr>`).join('');
+  document.getElementById('assessmentsTable').innerHTML = (assessments || []).map(a => `
+    <tr><td><strong>${a.title}</strong></td><td><span class="badge badge-navy">${a.category}</span></td><td>${a.difficulty}</td><td>${a.duration} min</td><td>${a.questions}</td></tr>`).join('');
+  document.getElementById('coursesTable').innerHTML = (courses || []).slice(0, 25).map(c => {
+    const pt = c.pricingType || ((c.isFree ?? c.free) ? 'Free' : 'Price Not Verified');
+    const pr = (c.priceAmount && pt !== 'Free') ? ` (${c.priceCurrency || 'INR'} ${c.priceAmount})` : '';
+    return `<tr><td><strong>${c.title}</strong></td><td style="color:var(--grey)">${c.provider}</td><td><span class="badge badge-grey">${c.resourceType || c.type || 'Course'}</span></td><td>${c.difficulty || c.diff}</td><td>${c.estimatedHours || c.hours}h</td><td><span class="badge ${pt==='Free'?'badge-green':pt==='Free Audit'?'badge-navy':'badge-amber'}">${pt}${pr}</span></td></tr>`;
+  }).join('');
+  document.getElementById('approvedMentorsTable').innerHTML = (mentors || []).map(m => `
+    <tr><td><strong>${m.name}</strong><div style="font-size:0.72rem;color:var(--grey)">${m.email||''}</div></td><td>${m.jobTitle || m.role} @ ${m.company}</td><td>${m.experience || m.exp} yrs</td><td><strong>₹${m.fee || 499}</strong></td><td>${m.rating} ★</td><td>${m.sessions}</td></tr>`).join('');
+}
+
+let announcements = [];
+function renderAnnouncements(){
+  const el = document.getElementById('annList');
+  if(!el) return;
+  el.innerHTML = announcements.length ? announcements.map((a) => `
+    <div style="padding:0.85rem 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <strong style="color:var(--navy);font-size:0.9rem">${a.title}</strong>
+        <span class="badge badge-navy">${a.audience}</span>
+      </div>
+      <p style="font-size:0.8rem;margin:0 0 0.35rem">${a.body}</p>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--grey)">
+        <span>${a.date}</span>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red);padding:0 0.4rem" onclick="deleteAnn(${a.id})">Remove</button>
+      </div>
+    </div>`).join('') : '<p style="color:var(--grey);font-size:0.82rem;margin:0">No active announcements published.</p>';
+}
+async function publishAnnouncement(e){
+  e.preventDefault();
+  const res = await api.createAdminAnnouncement({
+    title: document.getElementById('annTitle').value.trim(),
+    audience: document.getElementById('annAudience').value,
+    body: document.getElementById('annBody').value.trim()
+  });
+  if(res && res.success){
+    e.target.reset();
+    api.showToast('Announcement published & targeted users notified!','success');
+    await Promise.all([loadAdminData(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to publish announcement.','error');
+  }
+}
+async function deleteAnn(id){
+  const res = await api.deleteAdminAnnouncement(id);
+  if(res && res.success){
+    api.showToast('Announcement removed','warning');
+    await loadAdminData();
+  }
+}
+async function submitAdminSkill(e){
+  e.preventDefault();
+  const res = await api.createAdminSkill({ name: document.getElementById('asName').value.trim(), category: 'Technical' });
+  if(res && res.success){
+    e.target.reset();
+    api.showToast(`Skill '${res.skill.name}' added to master catalog!`, 'success');
+    await loadCatalogTables();
+  } else {
+    api.showToast(res?.message || 'Unable to add skill.', 'error');
+  }
+}
+
+async function submitAdminCareer(e){
+  e.preventDefault();
+  const selOpts = Array.from(document.getElementById('acSkillIds')?.selectedOptions || []).map(o => ({
+    skillId: parseInt(o.value, 10),
+    requiredLevel: 75,
+    priority: 'High'
+  }));
+  const res = await api.createAdminCareer({
+    title: document.getElementById('acTitle').value.trim(),
+    demandLevel: document.getElementById('acDemand').value,
+    averageSalary: document.getElementById('acSalary').value.trim(),
+    description: document.getElementById('acDesc').value.trim(),
+    requiredSkills: selOpts.length ? selOpts : null
+  });
+  if(res && res.success){
+    e.target.reset();
+    api.showToast('Career profile & required skills added; students notified!','success');
+    await Promise.all([loadCatalogTables(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to add career.', 'error');
+  }
+}
+async function submitAdminAssessment(e){
+  e.preventDefault();
+  const res = await api.createAdminAssessment({
+    title: document.getElementById('aaTitle').value.trim(),
+    category: document.getElementById('aaCat').value,
+    difficulty: document.getElementById('aaDiff').value,
+    durationMinutes: parseInt(document.getElementById('aaDur').value || '25', 10)
+  });
+  if(res && res.success){
+    e.target.reset();
+    api.showToast('Assessment created & students notified!','success');
+    await Promise.all([loadCatalogTables(), api.refreshNotifications()]);
+  }
+}
+async function submitAdminResource(e){
+  e.preventDefault();
+  const pt = document.getElementById('arPricing')?.value || 'Free';
+  const pr = parseFloat(document.getElementById('arPrice')?.value || '');
+  const skId = parseInt(document.getElementById('arSkillId')?.value || '0', 10) || null;
+  const res = await api.createAdminResource({
+    title: document.getElementById('arTitle').value.trim(),
+    provider: document.getElementById('arProvider').value.trim(),
+    difficulty: document.getElementById('arDiff')?.value || 'Intermediate',
+    estimatedHours: parseInt(document.getElementById('arHours').value || '12', 10),
+    url: document.getElementById('arUrl').value.trim(),
+    pricingType: pt,
+    isFree: pt === 'Free',
+    priceAmount: !isNaN(pr) && pr > 0 ? pr : null,
+    priceCurrency: 'INR',
+    skillId: skId
+  });
+  if(res && res.success){
+    e.target.reset();
+    api.showToast('Resource published & students notified!','success');
+    await Promise.all([loadCatalogTables(), api.refreshNotifications()]);
+  }
+}
+
+function showSection(sec, linkEl){
+  document.querySelectorAll('#adminSidebarNav .nav-item').forEach(a => a.classList.remove('active'));
+  if(linkEl) linkEl.classList.add('active');
+
+  const headings = {
+    overview: 'Admin Dashboard', users: 'User Directory', mentors: 'Mentor Management',
+    requests: 'Mentorship Session Bookings', payments: 'Razorpay Test Mode Transactions',
+    notifications: 'System Notification Activity', jobs: 'Career Roles',
+    assessments: 'Assessment Banks', courses: 'Course Catalog', templates: 'Work Plan Templates',
+    announcements: 'Announcements', logs: 'Security Audit Logs'
+  };
+  document.getElementById('pageHeading').textContent = headings[sec] || 'Admin Dashboard';
+
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+
+  if(sec === 'overview'){
+    document.getElementById('sec-overview').classList.remove('hidden');
+    document.getElementById('sec-mentors').classList.remove('hidden');
+    document.getElementById('approvedMentorsCard').classList.remove('hidden');
+    document.getElementById('sec-users').classList.remove('hidden');
+    document.getElementById('sec-requests').classList.remove('hidden');
+    document.getElementById('sec-payments').classList.remove('hidden');
+  } else {
+    document.getElementById('sec-' + sec)?.classList.remove('hidden');
+    if(sec === 'mentors') document.getElementById('approvedMentorsCard').classList.remove('hidden');
+  }
+}
+
+function openAddUserModal(defaultRole = 'Mentor'){
+  document.getElementById('auRole').value = defaultRole;
+  toggleAddUserRoleFields();
+  document.getElementById('addUserModal').classList.remove('hidden');
+}
+
+function closeAddUserModal(){
+  document.getElementById('addUserModal').classList.add('hidden');
+}
+
+function toggleAddUserRoleFields(){
+  const r = document.getElementById('auRole').value;
+  if(r === 'Student'){
+    document.getElementById('auStudentFields').classList.remove('hidden');
+    document.getElementById('auMentorFields').classList.add('hidden');
+  } else {
+    document.getElementById('auStudentFields').classList.add('hidden');
+    document.getElementById('auMentorFields').classList.remove('hidden');
+  }
+}
+
+async function submitAdminAddUser(e){
+  e.preventDefault();
+  const pwd = document.getElementById('auPassword').value;
+  if(!/\d/.test(pwd)){
+    api.showToast('Password must contain at least one digit (0-9).','error');
+    return;
+  }
+  const btn = document.getElementById('auSubmitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+  const role = document.getElementById('auRole').value;
+  const payload = {
+    fullName: document.getElementById('auName').value.trim(),
+    email: document.getElementById('auEmail').value.trim(),
+    password: pwd,
+    role,
+    university: document.getElementById('auUni').value.trim(),
+    branch: document.getElementById('auBranch').value.trim(),
+    company: document.getElementById('auCompany').value.trim(),
+    jobTitle: document.getElementById('auJobTitle').value.trim(),
+    yearsOfExperience: parseInt(document.getElementById('auExp').value || '5', 10),
+    expertise: document.getElementById('auExpertise').value.trim(),
+    autoApprove: document.getElementById('auApprove').value === 'true'
+  };
+
+  const res = await api.createAdminUser(payload);
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-save"></i> Create Account';
+
+  if(res && res.success){
+    api.showToast(res.message, 'success');
+    e.target.reset();
+    closeAddUserModal();
+    usersFilter = 'all';
+    usersSearch = '';
+    const rSel = document.getElementById('userRoleSelect');
+    if(rSel) rSel.value = 'all';
+    const uInp = document.getElementById('userSearchInput');
+    if(uInp) uInp.value = '';
+    await Promise.all([loadAdminData(), loadCatalogTables(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to create user.', 'error');
+    if(res?.unauthorized) setTimeout(() => api.logout(), 1200);
+  }
+}
+
+function exportAdminReport(){
+  const summary = `CareerPath Admin Summary (${new Date().toLocaleString()})\nStudents: ${document.getElementById('statStudents').textContent}\nMentors: ${document.getElementById('statMentors').textContent}\nPending Mentors: ${document.getElementById('statPending').textContent}\nRevenue: ${document.getElementById('statRevenue').textContent}\nUsers: ${users.length}`;
+  const blob = new Blob([summary], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'careerpath-admin-report.txt';
+  a.click();
+  api.showToast('Admin report exported!','success');
+}
+
+let workPlanTemplates = [];
+
+function renderTemplates(){
+  const tbody = document.getElementById('templatesTable');
+  const badge = document.getElementById('templatesCountBadge');
+  if(badge) badge.textContent = `${workPlanTemplates.length} Templates`;
+  if(!tbody) return;
+  tbody.innerHTML = workPlanTemplates.length ? workPlanTemplates.map(t => `
+    <tr>
+      <td><strong>${t.title}</strong><div style="font-size:0.72rem;color:var(--grey)">${t.summary || ''}</div></td>
+      <td>${t.careerName}</td>
+      <td>${t.durationDays} days</td>
+      <td>${t.dailyMinutes} min</td>
+      <td><span class="badge ${t.isActive ? 'badge-green' : 'badge-grey'}">${t.isActive ? 'Active' : 'Archived'}</span></td>
+    </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--grey);padding:1.5rem">No templates defined yet.</td></tr>';
+}
+
+async function submitWorkPlanTemplate(e){
+  e.preventDefault();
+  const btn = document.getElementById('tplSubmitBtn');
+  btn.disabled = true;
+  const res = await api.createWorkPlanTemplate({
+    title: document.getElementById('tplTitle').value.trim(),
+    careerName: document.getElementById('tplCareer').value.trim(),
+    durationDays: parseInt(document.getElementById('tplDays').value || '30', 10),
+    dailyMinutes: parseInt(document.getElementById('tplMinutes').value || '120', 10),
+    summary: document.getElementById('tplSummary').value.trim()
+  });
+  btn.disabled = false;
+  if(res && res.success){
+    api.showToast('Work plan template created!','success');
+    e.target.reset();
+    await loadAdminData();
+  } else {
+    api.showToast(res?.message || 'Unable to save template.','error');
+  }
+}
+
+async function loadAdminData(){
+  const data = await api.getAdminOverview();
+  if(data && data.success){
+    document.getElementById('statStudents').textContent = data.stats.totalStudents;
+    const apEl = document.getElementById('statActivePlans');
+    if(apEl) apEl.textContent = data.stats.activeWorkPlans || 0;
+    document.getElementById('statMentors').textContent = data.stats.totalMentors;
+    document.getElementById('statPending').textContent = data.stats.pendingApprovals;
+    document.getElementById('statRevenue').textContent = '₹' + (data.stats.totalRevenue || 0);
+    document.getElementById('statBookings').textContent = data.stats.totalBookings || 0;
+    pendingMentors = data.pendingMentors || [];
+    users = data.users || [];
+    payments = data.payments || [];
+    mentorshipRequests = data.mentorshipRequests || [];
+    systemNotifications = data.systemNotifications || [];
+    auditLogs = data.auditLogs || [];
+    workPlanTemplates = data.workPlanTemplates || [];
+    announcements = data.announcements || [];
+    if(Array.isArray(data.approvedMentors)){
+      document.getElementById('approvedMentorsTable').innerHTML = data.approvedMentors.map(m => `
+        <tr><td><strong>${m.name}</strong><div style="font-size:0.72rem;color:var(--grey)">${m.email||''}</div></td><td>${m.jobTitle} @ ${m.company}</td><td>${m.experience} yrs</td><td><strong>₹${m.fee || 499}</strong></td><td>${m.rating} ★</td><td>${m.sessions}</td></tr>`).join('');
+    }
+    renderPending();
+    renderUsers();
+    renderRequestsAndPayments();
+    renderLogs();
+    renderTemplates();
+    renderAnnouncements();
+  } else {
+    api.showToast(data?.message || 'Could not connect to live Admin API. Please sign out and sign back in as Admin.','warning');
+    renderPending(); renderUsers(); renderRequestsAndPayments(); renderLogs(); renderTemplates();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const user = api.initProfile(['Admin']);
+  if (!user) return;
+  renderAnnouncements();
+  await Promise.all([loadAdminData(), loadCatalogTables()]);
+  window.addEventListener('careerai:notification', () => Promise.all([loadAdminData(), loadCatalogTables()]));
+  setInterval(() => { if (!document.hidden) loadAdminData(); }, 12000);
+});
+</script>
+</body>
+</html>

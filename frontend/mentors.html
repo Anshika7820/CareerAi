@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Mentors — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item active"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Find Mentors</h2><p>Book 1-on-1 paid counselling sessions via Razorpay Test Mode</p></div>
+    <div class="topbar-right">
+      <input type="search" class="form-control" placeholder="Search mentors..." style="width:200px" oninput="searchMentors(this.value)">
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Filter -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem">
+      <div class="pills" id="filterPills">
+        <button class="pill active" onclick="filterMentors('all',this)">All Mentors</button>
+        <button class="pill" onclick="filterMentors('tech',this)">Technology</button>
+        <button class="pill" onclick="filterMentors('data',this)">Data &amp; AI</button>
+        <button class="pill" onclick="filterMentors('design',this)">Design</button>
+      </div>
+      <select class="form-select" style="width:160px" onchange="sortMentors(this.value)">
+        <option value="rating">Sort: Top Rated</option>
+        <option value="reviews">Most Sessions</option>
+        <option value="az">Name A–Z</option>
+      </select>
+    </div>
+
+    <!-- Approved Mentors Grid -->
+    <div class="grid-3" id="mentorGrid" style="margin-bottom:2rem"></div>
+
+    <!-- My Booked Sessions & Razorpay Receipts -->
+    <div class="card">
+      <div class="card-header-bar">
+        <div><h4>My Booked Sessions &amp; Razorpay Receipts</h4><p>Track mentor approval status and payment confirmations</p></div>
+        <span class="badge badge-navy"><i class="fas fa-shield-alt"></i> Razorpay Test Mode Enabled</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Mentor</th><th>Topic / Career</th><th>Slot</th><th>Fee Paid</th><th>Payment / Mode</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="myBookingsTable">
+            <tr><td colspan="7" style="text-align:center;color:var(--grey);padding:1.5rem">Loading your bookings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Step 1: Booking Details Modal -->
+<div class="modal-overlay hidden" id="bookModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.1rem">
+      <div>
+        <h4 id="modalMentorName">Mentor Name</h4>
+        <p id="modalMentorTitle" style="margin:0;font-size:0.82rem;color:var(--grey)">Role @ Company</p>
+      </div>
+      <button onclick="closeModal('bookModal')" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--grey)"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="proceedToRazorpay(event)">
+      <div class="form-group">
+        <label class="form-label">Session Type &amp; Fee</label>
+        <select id="bookSessionType" class="form-select" onchange="updateModalFee()" required>
+          <option value="Career Guidance (45 min)" data-fee="499">Career Guidance (45 min) — ₹499</option>
+          <option value="Resume Review (30 min)" data-fee="299">Resume Review (30 min) — ₹299</option>
+          <option value="Mock Interview (60 min)" data-fee="999">Mock Technical Interview (60 min) — ₹999</option>
+          <option value="Skill Gap Discussion (45 min)" data-fee="699">Skill Gap Deep Dive (45 min) — ₹699</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:0.75rem">
+        <div class="form-group">
+          <label class="form-label">Preferred Date</label>
+          <input type="date" id="bookDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Time</label>
+          <select id="bookTime" class="form-select" required>
+            <option>10:00 AM – 11:00 AM</option>
+            <option>02:00 PM – 03:00 PM</option>
+            <option selected>04:00 PM – 05:00 PM</option>
+            <option>07:00 PM – 08:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:0.75rem">
+        <div class="form-group">
+          <label class="form-label">Target Career</label>
+          <input type="text" id="bookTargetCareer" class="form-control" value="Full Stack Developer" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills Needing Help</label>
+          <input type="text" id="bookSkills" class="form-control" placeholder="e.g., System Design, SQL, REST APIs">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason / Agenda for Mentorship</label>
+        <textarea id="bookMessage" class="form-control" placeholder="Briefly describe what you'd like guidance on..." rows="3" required></textarea>
+      </div>
+      <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.8rem 1rem;margin-bottom:1.15rem;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:0.75rem;color:var(--grey)">Consultation Fee (Paid 1-on-1 or Free Request)</div>
+          <div style="font-size:1.25rem;font-weight:800;color:var(--navy)" id="modalFeeDisplay">₹499</div>
+        </div>
+        <span class="badge badge-green"><i class="fas fa-lock"></i> Razorpay Test Mode</span>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button type="submit" id="proceedPayBtn" class="btn btn-primary" style="flex:1"><i class="fas fa-credit-card"></i> Pay <span id="payBtnAmount">₹499</span> &amp; Book</button>
+        <button type="button" id="sendFreeReqBtn" onclick="sendFreeMentorshipRequest()" class="btn btn-green"><i class="fas fa-paper-plane"></i> Send Request (Free)</button>
+        <button type="button" onclick="closeModal('bookModal')" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Step 2: Razorpay Test Mode Checkout Modal -->
+<div class="modal-overlay hidden" id="rzpModal">
+  <div class="modal-box" style="max-width:440px">
+    <div class="rzp-header">
+      <div>
+        <div style="font-size:0.72rem;opacity:0.75;text-transform:uppercase;letter-spacing:0.06em">CareerPath Mentorship</div>
+        <div style="font-size:1.15rem;font-weight:800">Razorpay Checkout</div>
+        <div style="font-size:0.74rem;opacity:0.85" id="rzpOrderMeta">Order: order_test_...</div>
+      </div>
+      <div style="text-align:right">
+        <div class="rzp-mode-pill">Test Mode</div>
+        <div style="font-size:1.4rem;font-weight:800;margin-top:0.35rem" id="rzpAmountDisplay">₹499</div>
+      </div>
+    </div>
+
+    <div style="font-size:0.78rem;color:var(--grey);margin-bottom:0.85rem">
+      Booking <strong style="color:var(--navy)" id="rzpMentorSummary">Session</strong> &bull; Choose a test payment method:
+    </div>
+
+    <div class="rzp-methods">
+      <button type="button" class="rzp-method-btn active" onclick="selectRzpMethod('UPI', this)"><i class="fas fa-mobile-alt"></i> UPI</button>
+      <button type="button" class="rzp-method-btn" onclick="selectRzpMethod('Card', this)"><i class="fas fa-credit-card"></i> Card</button>
+      <button type="button" class="rzp-method-btn" onclick="selectRzpMethod('Netbanking', this)"><i class="fas fa-university"></i> Netbanking</button>
+    </div>
+
+    <div id="rzp-upi-box" class="form-group">
+      <label class="form-label">Razorpay Test UPI ID</label>
+      <input type="text" id="rzpUpiInput" class="form-control" value="success@razorpay">
+      <div style="font-size:0.72rem;color:var(--grey);margin-top:0.25rem">Test VPA <code>success@razorpay</code> triggers instant test confirmation.</div>
+    </div>
+
+    <div id="rzp-card-box" class="form-group hidden">
+      <label class="form-label">Test Card Number (Visa)</label>
+      <input type="text" class="form-control" value="4111 1111 1111 1111" readonly>
+      <div class="grid-2" style="gap:0.5rem;margin-top:0.5rem">
+        <input type="text" class="form-control" value="12/28" readonly>
+        <input type="text" class="form-control" value="123" readonly>
+      </div>
+    </div>
+
+    <div id="rzp-net-box" class="form-group hidden">
+      <label class="form-label">Test Bank</label>
+      <select class="form-select"><option>HDFC Bank (Test)</option><option>ICICI Bank (Test)</option><option>SBI (Test)</option></select>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.55rem;margin-top:1.1rem">
+      <button type="button" id="rzpPaySuccessBtn" class="btn btn-green btn-block" onclick="completeRazorpayTestPayment()">
+        <i class="fas fa-check-circle"></i> Pay Now (Simulate Test Success)
+      </button>
+      <div style="display:flex;gap:0.5rem">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;color:var(--red);border-color:#FECACA" onclick="simulateRazorpayFailure()">Simulate Failure</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="closeModal('rzpModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+let mentors = [];
+let currentFilter = 'all';
+let searchQ = '';
+let currentSort = 'rating';
+let selectedMentor = null;
+let pendingOrder = null;
+let selectedPayMethod = 'UPI (success@razorpay)';
+
+function classifyCategory(expertise = '') {
+  const e = expertise.toLowerCase();
+  if (e.includes('figma') || e.includes('ux') || e.includes('design')) return 'design';
+  if (e.includes('python') || e.includes('ml') || e.includes('tableau') || e.includes('data')) return 'data';
+  return 'tech';
+}
+
+function filterMentors(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('#filterPills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMentors();
+}
+function sortMentors(val) { currentSort = val; renderMentors(); }
+function searchMentors(q) { searchQ = q; renderMentors(); }
+
+function renderMentors() {
+  let list = [...mentors];
+  if (currentFilter !== 'all') list = list.filter(m => classifyCategory(m.expertise) === currentFilter);
+  if (searchQ) {
+    const q = searchQ.toLowerCase();
+    list = list.filter(m => m.name.toLowerCase().includes(q) || (m.company||'').toLowerCase().includes(q) || (m.expertise||'').toLowerCase().includes(q));
+  }
+  if (currentSort === 'reviews') list.sort((a, b) => (b.sessions||0) - (a.sessions||0));
+  else if (currentSort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
+  else list.sort((a, b) => (b.rating||0) - (a.rating||0));
+
+  const g = document.getElementById('mentorGrid');
+  if (!list.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--grey)"><i class="fas fa-users" style="font-size:2rem;margin-bottom:1rem;display:block"></i>No matching approved mentors found.</div>';
+    return;
+  }
+
+  g.innerHTML = list.map((m, idx) => {
+    const ini = m.name.split(' ').filter(Boolean).map(x => x[0]).join('').toUpperCase().slice(0, 2);
+    const col = idx % 3 === 0 ? 'green' : idx % 3 === 2 ? 'purple' : '';
+    const specs = (m.expertise || 'Career Guidance').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+    const fee = m.fee || 499;
+    return `
+      <div class="mentor-card">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.9rem">
+          <div class="mentor-avatar ${col}">${ini}</div>
+          <div style="flex:1">
+            <div style="font-weight:700;color:var(--navy);font-size:0.95rem">${m.name}</div>
+            <div style="font-size:0.76rem;color:var(--grey)">${m.jobTitle}</div>
+            <div style="font-size:0.74rem;font-weight:600;color:var(--green)">${m.company}</div>
+          </div>
+          <span class="badge badge-green">₹${fee}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
+          <i class="fas fa-star" style="color:#D97706;font-size:0.75rem"></i>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--charcoal)">${m.rating || 4.8}</span>
+          <span style="font-size:0.75rem;color:var(--grey)">(${m.sessions || 0} sessions)</span>
+          <span style="font-size:0.75rem;color:var(--grey)">&bull; ${m.experience || 5} yrs exp</span>
+        </div>
+        <p style="font-size:0.78rem;margin-bottom:0.75rem;line-height:1.45">${m.bio || ''}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:1rem">
+          ${specs.map(s => `<span class="chip">${s}</span>`).join('')}
+        </div>
+        <div style="margin-top:auto">
+          <button onclick="openBook(${m.id})" class="btn btn-primary btn-sm btn-block">
+            <i class="fas fa-calendar-plus"></i> Book Session (₹${fee})
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openBook(id) {
+  selectedMentor = mentors.find(x => x.id === id);
+  if (!selectedMentor) return;
+  document.getElementById('modalMentorName').textContent = selectedMentor.name;
+  document.getElementById('modalMentorTitle').textContent = `${selectedMentor.jobTitle} @ ${selectedMentor.company}`;
+  const u = api.getUser();
+  if (u && u.targetCareer) document.getElementById('bookTargetCareer').value = u.targetCareer;
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  document.getElementById('bookDate').value = tomorrow;
+  updateModalFee();
+  document.getElementById('bookModal').classList.remove('hidden');
+}
+
+async function sendFreeMentorshipRequest() {
+  if (!selectedMentor) return;
+  const reason = document.getElementById('bookMessage').value.trim();
+  if (!reason) {
+    api.showToast('Please enter a brief reason or agenda for your mentor.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('sendFreeReqBtn');
+  btn.disabled = true;
+  const res = await api.submitMentorshipRequest({
+    mentorProfileId: selectedMentor.id,
+    reason: document.getElementById('bookSessionType').value,
+    targetCareerTitle: document.getElementById('bookTargetCareer').value.trim(),
+    skillsNeeded: document.getElementById('bookSkills').value.trim(),
+    preferredDate: document.getElementById('bookDate').value,
+    preferredTime: document.getElementById('bookTime').value,
+    message: reason
+  });
+  btn.disabled = false;
+  closeModal('bookModal');
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    await Promise.all([loadBookings(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Unable to send request.', 'error');
+  }
+}
+
+function updateModalFee() {
+  const sel = document.getElementById('bookSessionType');
+  const opt = sel.options[sel.selectedIndex];
+  const fee = opt?.getAttribute('data-fee') || (selectedMentor?.fee || 499);
+  document.getElementById('modalFeeDisplay').textContent = `₹${fee}`;
+  document.getElementById('payBtnAmount').textContent = `₹${fee}`;
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+async function proceedToRazorpay(e) {
+  e.preventDefault();
+  if (!selectedMentor) return;
+  const btn = document.getElementById('proceedPayBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Razorpay Order...';
+
+  const sessionType = document.getElementById('bookSessionType').value;
+  const preferredDate = document.getElementById('bookDate').value;
+  const preferredTime = document.getElementById('bookTime').value;
+  const message = document.getElementById('bookMessage').value.trim();
+
+  const order = await api.createRazorpayOrder({
+    mentorProfileId: selectedMentor.id,
+    sessionType,
+    preferredDate,
+    preferredTime
+  });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-credit-card"></i> Pay &amp; Book';
+
+  if (!order || !order.success) {
+    api.showToast(order?.message || 'Unable to create payment order.', 'error');
+    return;
+  }
+
+  pendingOrder = { ...order, sessionType, preferredDate, preferredTime, message };
+  closeModal('bookModal');
+
+  // If real Razorpay Test Key configured in appsettings.json, open live Razorpay widget
+  if (order.liveRazorpayModal && typeof Razorpay !== 'undefined') {
+    const rzp = new Razorpay({
+      key: order.keyId,
+      amount: order.amountPaise,
+      currency: order.currency,
+      name: 'CareerPath Portal',
+      description: `${sessionType} with ${order.mentorName}`,
+      order_id: order.orderId,
+      prefill: { name: order.studentName, email: order.studentEmail },
+      theme: { color: '#14283E' },
+      handler: async function (resp) {
+        await finalizePayment(resp.razorpay_payment_id, resp.razorpay_signature, 'Razorpay Sandbox');
+      }
+    });
+    rzp.open();
+    // Open built-in Razorpay Test Mode Checkout Modal
+    document.getElementById('rzpOrderMeta').textContent = `Order ID: ${order.orderId}`;
+    document.getElementById('rzpAmountDisplay').textContent = `₹${order.amountInr}`;
+    document.getElementById('rzpMentorSummary').textContent = `${order.mentorName} (${sessionType})`;
+    document.getElementById('rzpModal').classList.remove('hidden');
+  }
+}
+
+function selectRzpMethod(method, btn) {
+  document.querySelectorAll('.rzp-method-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rzp-upi-box').classList.add('hidden');
+  document.getElementById('rzp-card-box').classList.add('hidden');
+  document.getElementById('rzp-net-box').classList.add('hidden');
+  if (method === 'UPI') {
+    document.getElementById('rzp-upi-box').classList.remove('hidden');
+    selectedPayMethod = `UPI (${document.getElementById('rzpUpiInput').value || 'success@razorpay'})`;
+  } else if (method === 'Card') {
+    document.getElementById('rzp-card-box').classList.remove('hidden');
+    selectedPayMethod = 'Visa Test Card (4111)';
+  } else {
+    document.getElementById('rzp-net-box').classList.remove('hidden');
+    document.getElementById('rzp-net-box').classList.remove('hidden');
+    selectedPayMethod = 'Netbanking (Test)';
+  }
+}
+
+async function completeRazorpayTestPayment() {
+  const btn = document.getElementById('rzpPaySuccessBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying Payment...';
+  const testPayId = 'pay_test_' + Math.random().toString(36).substring(2, 10);
+  await finalizePayment(testPayId, 'sig_test_verified', selectedPayMethod);
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-check-circle"></i> Pay Now (Simulate Test Success)';
+}
+
+function simulateRazorpayFailure() {
+  closeModal('rzpModal');
+  api.showToast('Razorpay Test Payment failed/cancelled. No booking was placed.', 'error');
+}
+
+async function finalizePayment(paymentId, signature, method) {
+  const res = await api.verifyAndBookPayment({
+    orderId: pendingOrder.orderId,
+    razorpayPaymentId: paymentId,
+    razorpaySignature: signature,
+    paymentMethod: method,
+    message: pendingOrder.message
+  });
+
+  closeModal('rzpModal');
+  if (res && res.success) {
+    api.showToast(res.message, 'success');
+    await Promise.all([loadBookings(), api.refreshNotifications()]);
+  } else {
+    api.showToast(res?.message || 'Payment verification failed.', 'error');
+  }
+}
+
+async function loadBookings() {
+  const data = await api.getMyBookings();
+  const tbody = document.getElementById('myBookingsTable');
+  const list = data?.bookings || [];
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--grey);padding:1.5rem">You have no mentorship requests or bookings yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(b => {
+    const sc = b.status === 'Accepted' ? 'badge-green' : (b.status === 'Rejected' || b.status === 'Cancelled') ? 'badge-red' : 'badge-amber';
+    const actionBtn = b.status === 'Accepted'
+      ? `<a href="mentorship-workspace.html${b.conversationId ? '?convId=' + b.conversationId : ''}" class="btn btn-green btn-sm"><i class="fas fa-comments"></i> Open Workspace</a>`
+      : b.status === 'Pending'
+      ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelReq(${b.id})">Cancel</button>`
+      : `<span style="font-size:0.74rem;color:var(--grey)">${b.mentorResponse || '-'}</span>`;
+    return `<tr>
+      <td><strong>${b.mentorName}</strong><div style="font-size:0.72rem;color:var(--grey)">${b.mentorCompany}</div></td>
+      <td>${b.sessionType}<div style="font-size:0.72rem;color:var(--grey)">${b.targetCareerTitle || ''}</div></td>
+      <td style="font-size:0.78rem;color:var(--grey)">${b.preferredDate}<br>${b.preferredTime}</td>
+      <td><strong>${b.amountInr > 0 ? '₹' + b.amountInr : 'Free'}</strong></td>
+      <td><code style="font-size:0.75rem;color:var(--navy)">${b.paymentId}</code></td>
+      <td><span class="badge ${sc}">${b.status}</span></td>
+      <td>${actionBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function cancelReq(id) {
+  const res = await api.cancelMentorshipRequest(id);
+  if (res && res.success) {
+    api.showToast('Mentorship request cancelled.', 'warning');
+    await Promise.all([loadBookings(), api.refreshNotifications()]);
+  }
+}
+
+async function refreshMentorsList() {
+  const mList = await api.getMentors();
+  mentors = Array.isArray(mList) ? mList : [];
+  renderMentors();
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const user = api.initProfile(['Student']);
+  if (!user) return;
+  await Promise.all([refreshMentorsList(), loadBookings()]);
+  window.addEventListener('careerai:notification', () => { loadBookings(); refreshMentorsList(); });
+  window.addEventListener('careerai:catalog', (e) => {
+    if (!e.detail || e.detail === 'mentors') refreshMentorsList();
+  });
+  setInterval(() => { if (!document.hidden) refreshMentorsList(); }, 12000);
+});
+</script>
+</body>
+</html>

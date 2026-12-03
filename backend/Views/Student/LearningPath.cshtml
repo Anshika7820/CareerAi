@@ -1,0 +1,67 @@
+@model LearningPathViewModel
+@{ ViewData["Title"] = "Learning Path"; }
+
+<div class="mb-4 animate-fade-up">
+    <h4>Your Learning Roadmap</h4>
+    <p class="text-secondary-custom">Personalized path for <span class="text-gradient fw-600">@(Model.CareerRole?.Title ?? "your career")</span></p>
+</div>
+
+<div class="glass-panel mb-4 animate-fade-up" style="animation-delay:.1s">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-600">Overall Progress</span>
+        <span class="fw-700 text-gradient">@Model.OverallProgressPercent%</span>
+    </div>
+    <div class="progress" style="height:12px"><div class="progress-bar" data-width="@Model.OverallProgressPercent" style="width:0%"></div></div>
+</div>
+
+@foreach (var phase in Model.Phases)
+{
+    string statusColor = phase.IsCompleted ? "#34D399" : phase.ProgressPercent > 0 ? "var(--primary-light)" : "var(--text-muted)";
+    <div class="phase-card animate-fade-up">
+        <div class="phase-header" data-bs-toggle="collapse" data-bs-target="#phase-@phase.PhaseNumber">
+            <div class="step-number" style="@(phase.IsCompleted ? "background:linear-gradient(135deg,#10B981,#059669)" : "")">
+                @if (phase.IsCompleted) { <i class="fas fa-check"></i> } else { @phase.PhaseNumber }
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="fw-700 mb-0" style="color:@statusColor">Phase @phase.PhaseNumber — @phase.Title</h6>
+                <small class="text-muted-custom">@phase.Description</small>
+            </div>
+            <div class="text-end">
+                <div class="fw-600 small" style="color:@statusColor">@phase.ProgressPercent%</div>
+                <div class="progress mt-1" style="width:80px;height:6px"><div class="progress-bar" data-width="@phase.ProgressPercent" style="width:0%"></div></div>
+            </div>
+            <i class="fas fa-chevron-down text-muted-custom"></i>
+        </div>
+        <div class="collapse show" id="phase-@phase.PhaseNumber">
+            <div class="phase-body">
+                @if (phase.Resources.Any())
+                {
+                    foreach (var item in phase.Resources)
+                    {
+                        string statusBadge = item.Status switch { "Completed" => "badge-ready", "InProgress" => "badge-minor", _ => "" };
+                        string statusText = item.Status switch { "Completed" => "Completed", "InProgress" => "In Progress", _ => "Not Started" };
+                        string statusIcon = item.Status switch { "Completed" => "fa-check-circle", "InProgress" => "fa-spinner fa-spin", _ => "fa-circle" };
+                        <div class="glass-panel d-flex align-items-center gap-3 mb-2">
+                            <i class="fas @statusIcon" style="color:@(item.Status == "Completed" ? "#34D399" : item.Status == "InProgress" ? "#FCD34D" : "var(--text-muted)")"></i>
+                            <div class="flex-grow-1">
+                                <div class="fw-600 small">@item.Resource.Title</div>
+                                <div class="text-muted-custom" style="font-size:.75rem">
+                                    @item.Resource.ResourceType · @item.Resource.Difficulty · @item.Resource.EstimatedHours hrs
+                                </div>
+                            </div>
+                            <span class="badge @statusBadge">@statusText</span>
+                            @if (!string.IsNullOrEmpty(item.Resource.Url))
+                            {
+                                <a href="@item.Resource.Url" target="_blank" class="btn btn-outline-light btn-sm"><i class="fas fa-external-link-alt"></i></a>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted-custom small mb-0"><i class="fas fa-lock me-1"></i> Complete previous phases to unlock</p>
+                }
+            </div>
+        </div>
+    </div>
+}

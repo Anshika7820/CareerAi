@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Goal — CareerPath</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<div class="app-container">
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-route"></i><div>CareerPath<span class="sub">Student Portal</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Main</div>
+    <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="work-plan.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Work Plan</a>
+    <a href="career-goal.html" class="nav-item active"><i class="fas fa-bullseye"></i> Career Goal</a>
+    <div class="sidebar-section">Assess &amp; Learn</div>
+    <a href="assessments.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Assessments</a>
+    <a href="skill-gap.html" class="nav-item"><i class="fas fa-chart-bar"></i> Skill Gap</a>
+    <a href="learning-path.html" class="nav-item"><i class="fas fa-road"></i> Learning Path</a>
+    <a href="resources.html" class="nav-item"><i class="fas fa-book-open"></i> Courses</a>
+    <div class="sidebar-section">Connect</div>
+    <a href="mentors.html" class="nav-item"><i class="fas fa-user-tie"></i> Find Mentors</a>
+    <a href="mentorship-workspace.html" class="nav-item"><i class="fas fa-comments"></i> Mentorship Workspace</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="login.html" class="nav-item signout" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title"><h2>Career Goal</h2><p>Select your target role to unlock your personalized plan</p></div>
+    <div class="topbar-right">
+      <div class="profile-dropdown-wrap">
+        <button class="profile-btn" onclick="document.getElementById('profileMenu').classList.toggle('open')">
+          <div class="avatar" id="navAvatar">?</div>
+          <div>
+            <div class="profile-btn-name" id="navName">Loading...</div>
+            <div class="profile-btn-role role-student" id="navRoleBadge">Role</div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--grey);margin-left:4px"></i>
+        </button>
+        <div class="dropdown-menu" id="profileMenu">
+          <div class="dropdown-head">
+            <strong id="dropName">User</strong>
+            <small id="dropEmail">user@careerai.com</small>
+          </div>
+          <div id="dropRoleLinks"></div>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-link danger" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Current Goal Banner -->
+    <div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--green)">
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Current Target Role</div>
+          <div style="font-size:1.2rem;font-weight:800;color:var(--navy)" id="currentGoalLabel">Full Stack Developer</div>
+          <div style="font-size:0.8rem;color:var(--grey);margin-top:0.2rem">Average Salary: <strong style="color:var(--charcoal)">₹8–18 LPA</strong> &bull; Demand: <span class="badge badge-green">High</span></div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+          <a href="work-plan.html" class="btn btn-green btn-sm"><i class="fas fa-calendar-check"></i> Open Work Plan (Day 1)</a>
+          <a href="skill-gap.html" class="btn btn-primary btn-sm"><i class="fas fa-chart-bar"></i> View Skill Gap</a>
+          <a href="learning-path.html" class="btn btn-outline btn-sm"><i class="fas fa-road"></i> My Roadmap</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
+      <div class="pills" id="filterPills">
+        <button class="pill active" onclick="filterRoles('all',this)">All Careers</button>
+        <button class="pill" onclick="filterRoles('tech',this)">Technology</button>
+        <button class="pill" onclick="filterRoles('data',this)">Data &amp; AI</button>
+        <button class="pill" onclick="filterRoles('design',this)">Design</button>
+        <button class="pill" onclick="filterRoles('management',this)">Management</button>
+        <button class="pill" onclick="filterRoles('finance',this)">Finance</button>
+      </div>
+      <input type="search" class="form-control" placeholder="Search roles..." style="width:200px" oninput="searchRoles(this.value)">
+    </div>
+
+    <!-- Career Cards -->
+    <div class="grid-3" id="careerGrid"></div>
+  </div>
+</div>
+</div>
+
+<div id="toast-stack"></div>
+<script src="js/api.js?v=6"></script>
+<script>
+const user = api.getUser();
+let selectedId = (user && user.targetCareerId) ? user.targetCareerId : 1;
+if (user && user.targetCareer) document.getElementById('currentGoalLabel').textContent = user.targetCareer;
+
+let careers = [];
+let currentFilter = 'all';
+let searchQ = '';
+
+function filterRoles(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('#filterPills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCareers();
+}
+function searchRoles(q) { searchQ = q; renderCareers(); }
+
+function classifyCareerCat(title = '') {
+  const t = title.toLowerCase();
+  if (t.includes('data') || t.includes('ml')) return 'data';
+  if (t.includes('design') || t.includes('ui')) return 'design';
+  if (t.includes('product') || t.includes('business')) return 'management';
+  return 'tech';
+}
+
+async function selectCareer(id) {
+  selectedId = id;
+  const c = careers.find(x => x.id === id);
+  const res = await api.setCareerGoal(id, true);
+  const title = res?.careerTitle || c?.title || 'Selected Career';
+  document.getElementById('currentGoalLabel').textContent = title;
+  const u = api.getUser() || {};
+  u.targetCareer = title;
+  u.targetCareerId = id;
+  api.saveUser(u);
+  if (res && res.success) {
+    api.showToast(`Career goal switched to ${title}! New 30-Day Work Plan started from Day 1, and Skill Gaps (${res.gapCount}) & Readiness (${res.readinessScore}%) updated.`, 'success');
+    await Promise.all([loadCareersFromApi(), api.refreshNotifications()]);
+  } else {
+    api.showToast(`Career goal updated to: ${title}`, 'success');
+    renderCareers();
+  }
+}
+
+function renderCareers() {
+  let list = careers;
+  if (currentFilter !== 'all') list = list.filter(c => c.category === currentFilter);
+  if (searchQ) list = list.filter(c => c.title.toLowerCase().includes(searchQ.toLowerCase()) || c.desc.toLowerCase().includes(searchQ.toLowerCase()));
+
+  const g = document.getElementById('careerGrid');
+  if (!list.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--grey)"><i class="fas fa-search" style="font-size:2rem;margin-bottom:1rem;display:block"></i>No careers found.</div>';
+    return;
+  }
+  g.innerHTML = list.map(c => {
+    const isSel = selectedId === c.id;
+    const col = c.demand === 'Very High' ? 'badge-green' : c.demand === 'High' ? 'badge-navy' : 'badge-grey';
+    return `<div class="card" style="transition:all 0.17s;${isSel ? 'border-color:var(--green);box-shadow:0 0 0 2px rgba(82,125,104,0.2)' : ''}">
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem">
+          <div style="width:44px;height:44px;border-radius:var(--radius-sm);background:${isSel ? '#EAF4EE' : 'var(--accent)'};color:${isSel ? 'var(--green)' : 'var(--navy)'};display:flex;align-items:center;justify-content:center;font-size:1.1rem"><i class="${c.icon}"></i></div>
+          ${isSel ? '<span class="badge badge-green"><i class="fas fa-check"></i> Selected</span>' : ''}
+        </div>
+        <h4 style="font-size:0.95rem;color:var(--navy);margin-bottom:0.3rem">${api.escapeHtml(c.title)}</h4>
+        <p style="font-size:0.78rem;line-height:1.5;margin-bottom:0.9rem">${api.escapeHtml(c.desc)}</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.9rem">
+          <span class="badge badge-grey"><i class="fas fa-rupee-sign"></i> ${api.escapeHtml(c.salary)}</span>
+          <span class="badge ${col}">Demand: ${api.escapeHtml(c.demand)}</span>
+          <span class="badge badge-grey"><i class="fas fa-clock"></i> ${c.duration}</span>
+        </div>
+        <div style="margin-bottom:0.75rem">
+          <div style="font-size:0.73rem;font-weight:600;color:var(--grey);margin-bottom:0.3rem">Your readiness: <strong style="color:var(--navy)">${c.readiness}%</strong></div>
+          <div class="progress-bar"><div class="progress-fill ${c.readiness < 40 ? 'danger' : c.readiness < 65 ? 'warning' : ''}" style="width:${c.readiness}%"></div></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:1rem">
+          ${c.skills.map(s => `<span class="chip">${api.escapeHtml(s)}</span>`).join('')}
+        </div>
+        <button onclick="selectCareer(${c.id})" class="btn ${isSel ? 'btn-green' : 'btn-primary'} btn-sm btn-block">
+          ${isSel ? '<i class="fas fa-check"></i> Current Goal' : '<i class="fas fa-bullseye"></i> Set as Goal'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadCareersFromApi() {
+  const rec = await api.getCareerRecommendations();
+  if (rec && rec.success && Array.isArray(rec.recommendations) && rec.recommendations.length) {
+    careers = rec.recommendations.map(c => ({
+      id: c.id,
+      title: c.title,
+      category: classifyCareerCat(c.title),
+      icon: c.icon ? `fas ${c.icon}` : 'fas fa-code',
+      salary: c.averageSalary || '₹8–22 LPA',
+      demand: c.demandLevel || 'High',
+      readiness: c.readinessScore ?? 0,
+      duration: '12–20 weeks',
+      skills: c.requiredSkills || ['Core Skills'],
+      desc: c.description || 'Industry benchmark profile',
+      isCurrentGoal: c.isCurrentGoal
+    }));
+  } else {
+    // Fallback to public career catalog so roles still display reliably
+    const catalog = await api.getCareers();
+    if (Array.isArray(catalog) && catalog.length) {
+      careers = catalog.map(c => ({
+        id: c.id,
+        title: c.title,
+        category: classifyCareerCat(c.title),
+        icon: c.icon ? `fas ${c.icon}` : 'fas fa-code',
+        salary: c.averageSalary || c.salary || '₹8–22 LPA',
+        demand: c.demandLevel || c.demand || 'High',
+        readiness: 0,
+        duration: '12–20 weeks',
+        skills: [`${c.skillsCount || 4} Core Skills`],
+        desc: c.description || 'Industry benchmark profile',
+        isCurrentGoal: c.id === selectedId
+      }));
+    }
+  }
+  const active = careers.find(c => c.isCurrentGoal);
+  if (active) {
+    selectedId = active.id;
+    document.getElementById('currentGoalLabel').textContent = active.title;
+  }
+  renderCareers();
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  api.initProfile(['Student']);
+  await loadCareersFromApi();
+  window.addEventListener('careerai:catalog', (e) => {
+    if (!e.detail || e.detail === 'careers' || e.detail === 'skills') loadCareersFromApi();
+  });
+});
+</script>
+</body>
+</html>

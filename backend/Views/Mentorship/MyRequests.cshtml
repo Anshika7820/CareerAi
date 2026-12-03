@@ -1,0 +1,72 @@
+@model List<MentorshipRequest>
+@{ ViewData["Title"] = "My Mentorship Requests"; }
+
+<div class="mb-4 animate-fade-up">
+    <h4>My Mentorship Requests</h4>
+    <p class="text-secondary-custom">Track the status of your mentor connection requests.</p>
+</div>
+
+<div class="card animate-fade-up">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Mentor</th>
+                        <th>Job Title</th>
+                        <th>Date Requested</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var req in Model)
+                        {
+                            string badgeClass = req.Status switch {
+                                "Approved" => "badge-ready",
+                                "Rejected" => "badge-critical",
+                                _ => "badge-moderate"
+                            };
+                            
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="mentor-avatar" style="width:32px;height:32px;font-size:0.8rem">
+                                            @(req.MentorProfile.User?.FullName?.Substring(0,1).ToUpper())
+                                        </div>
+                                        <span class="fw-600">@req.MentorProfile.User?.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@req.MentorProfile.JobTitle at @req.MentorProfile.Company</td>
+                                <td>@req.RequestedAt.ToString("MMM dd, yyyy")</td>
+                                <td><span class="badge @badgeClass">@req.Status</span></td>
+                                <td>
+                                    @if(req.Status == "Approved")
+                                    {
+                                        <a href="mailto:@req.MentorProfile.User?.Email" class="btn btn-sm btn-outline-success"><i class="fas fa-envelope me-1"></i>Contact</a>
+                                    }
+                                    else if(req.Status == "Pending")
+                                    {
+                                        <span class="small text-muted-custom">Awaiting Response</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fas fa-handshake fs-1 text-muted-custom mb-3"></i>
+                                <h6 class="text-secondary-custom">No mentorship requests yet.</h6>
+                                <a href="/Mentorship/Browse" class="btn btn-primary mt-2">Find a Mentor</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

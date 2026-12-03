@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — CareerAI" : "CareerAI — Intelligent Career Guidance & Skill Analytics")</title>
+    <meta name="description" content="CareerAI — Intelligent Career Guidance & Skill Analytics. Discover your skill gaps, get personalized roadmaps, and connect with mentors to achieve your dream career." />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <!-- Custom -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(ViewData["BodyClass"])">
+
+@if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Student") || User.IsInRole("Mentor") || User.IsInRole("Admin") || User.IsInRole("Counsellor")))
+{
+    <!-- Authenticated Layout: Sidebar + Main -->
+    <div class="d-flex">
+        @await Html.PartialAsync("_Sidebar")
+        <div class="main-content flex-grow-1">
+            @await Html.PartialAsync("_TopBar")
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Info"] != null)
+            {
+                <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>@TempData["Info"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+}
+else
+{
+    <!-- Public Layout: Navbar + Content -->
+    @await Html.PartialAsync("_PublicNavbar")
+    @if (TempData["Success"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+    @RenderBody()
+    @await Html.PartialAsync("_Footer")
+}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- Floating Chatbot Widget -->
+<div class="floating-chatbot-btn" id="floatingChatbotBtn" onclick="toggleFloatingChat()" title="Open Career Assistant">
+    <i class="fas fa-comment-dots"></i>
+</div>
+
+<div class="floating-chat-window hidden" id="floatingChatWindow">
+    <!-- Chat Header -->
+    <div class="p-3 border-bottom border-glass d-flex justify-content-between align-items-center" style="background:rgba(108,99,255,0.15)">
+        <div class="d-flex align-items-center gap-2">
+            <div class="mentor-avatar" style="width:32px;height:32px;font-size:0.85rem">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div>
+                <strong class="d-block text-white" style="font-size:0.9rem">Career Assistant</strong>
+                <small class="text-success" style="font-size:0.7rem"><i class="fas fa-circle me-1" style="font-size:0.5rem"></i>Online & Ready</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/Chatbot" class="text-secondary-custom hover-light" title="Full Screen View" style="font-size:0.85rem"><i class="fas fa-expand"></i></a>
+            <button type="button" class="btn btn-sm btn-link text-secondary-custom p-0" onclick="toggleFloatingChat()" style="font-size:1.1rem;text-decoration:none">&times;</button>
+        </div>
+    </div>
+    
+    <!-- Chat Messages -->
+    <div class="p-3 flex-grow-1 overflow-auto d-flex flex-column gap-3" id="floatingChatMessages" style="font-size:0.88rem;">
+        <div class="d-flex gap-2">
+            <div class="mentor-avatar" style="width:28px;height:28px;font-size:0.75rem;flex-shrink:0">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);max-width:85%">
+                <p class="mb-0 text-light">Hi! I am your <strong>Career Assistant</strong>. How can I help you today? Ask me about skill gaps, roadmaps, interview prep, or career guidance.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Input -->
+    <div class="p-2 border-top border-glass bg-dark bg-opacity-50">
+        <div class="input-group">
+            <input type="text" id="floatingChatInput" class="form-control form-control-sm" placeholder="Ask career question..." onkeypress="if(event.key === 'Enter') sendFloatingChatMessage()" />
+            <button class="btn btn-primary btn-sm px-3" onclick="sendFloatingChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Animate progress bars on page load
+    document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 100);
+    });
+    
+    // Animate skill bars
+    document.querySelectorAll('[data-animate-width]').forEach(el => {
+        setTimeout(() => { el.style.width = el.dataset.animateWidth + '%'; }, 300);
+    });
+
+    // Floating Chat Toggle & Send
+    function toggleFloatingChat() {
+        const chatWin = document.getElementById('floatingChatWindow');
+        chatWin.classList.toggle('hidden');
+        if (!chatWin.classList.contains('hidden')) {
+            document.getElementById('floatingChatInput').focus();
+        }
+    }
+
+    async function sendFloatingChatMessage() {
+        const input = document.getElementById('floatingChatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const msgContainer = document.getElementById('floatingChatMessages');
+        
+        // Append user message
+        msgContainer.innerHTML += `
+            <div class="d-flex justify-content-end">
+                <div class="p-2 px-3 rounded-3 text-white" style="background:var(--primary);max-width:85%">
+                    ${text}
+                </div>
+            </div>`;
+        input.value = '';
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+        // Bot typing placeholder
+        const typingId = 'typing_' + Date.now();
+        msgContainer.innerHTML += `
+            <div class="d-flex gap-2" id="${typingId}">
+                <div class="mentor-avatar" style="width:28px;height:28px;font-size:0.75rem;flex-shrink:0"><i class="fas fa-robot"></i></div>
+                <div class="p-2 px-3 rounded-3 text-muted-custom" style="background:rgba(255,255,255,0.06);">
+                    <i class="fas fa-spinner fa-spin me-1"></i> Thinking...
+                </div>
+            </div>`;
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+        try {
+            const response = await fetch('/api/chatbot/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await response.json();
+            document.getElementById(typingId)?.remove();
+            
+            msgContainer.innerHTML += `
+                <div class="d-flex gap-2">
+                    <div class="mentor-avatar" style="width:28px;height:28px;font-size:0.75rem;flex-shrink:0"><i class="fas fa-robot"></i></div>
+                    <div class="p-3 rounded-3 text-light" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);max-width:85%">
+                        ${data.reply || data.response || 'I am here to guide your career path!'}
+                    </div>
+                </div>`;
+        } catch (e) {
+            document.getElementById(typingId)?.remove();
+            msgContainer.innerHTML += `
+                <div class="d-flex gap-2">
+                    <div class="mentor-avatar" style="width:28px;height:28px;font-size:0.75rem;flex-shrink:0"><i class="fas fa-robot"></i></div>
+                    <div class="p-3 rounded-3 text-light" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);max-width:85%">
+                        For Software Engineering roles, focus on mastering C#, ASP.NET Core, and building 2 solid portfolio projects!
+                    </div>
+                </div>`;
+        }
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
