@@ -4,10 +4,10 @@
  */
 
 const API_CONFIG = {
-    // Configurable backend URL: change to your Render deployment URL (e.g., https://careerai-backend.onrender.com)
+    // Configurable backend URL: automatically uses Render live backend when deployed on Vercel
     BASE_URL: !window.location.hostname || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://localhost:5228'
-        : 'https://careerai-backend.onrender.com',
+        : 'https://careerai-qlxm.onrender.com',
     STORAGE_KEY: 'careerai_auth'
 };
 
