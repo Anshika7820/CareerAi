@@ -1,6 +1,4 @@
 {
-  "version": 2,
-  "public": true,
   "cleanUrls": false,
   "rewrites": [
     { "source": "/", "destination": "/frontend/index.html" },
