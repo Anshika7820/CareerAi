@@ -244,15 +244,16 @@ function switchWsTab(tab, btn) {
 }
 
 async function loadConversations() {
-  const res = await api.getWorkspaceConversations();
-  conversations = (res && res.success) ? (res.conversations || []) : [];
-  document.getElementById('convCountLabel').textContent = `${conversations.length} active connection(s)`;
   const listEl = document.getElementById('convList');
-  if (!conversations.length) {
-    listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--grey);font-size:0.82rem">No active mentorship workspaces yet.</div>';
-    return;
-  }
-  listEl.innerHTML = conversations.map(c => `
+  try {
+    const res = await api.getWorkspaceConversations();
+    conversations = (res && res.success) ? (res.conversations || []) : [];
+    document.getElementById('convCountLabel').textContent = `${conversations.length} active connection(s)`;
+    if (!conversations.length) {
+      listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--grey);font-size:0.82rem">No active mentorship workspaces yet. Accept a pending request (Mentor) or wait for mentor acceptance (Student) to unlock messaging.</div>';
+      return;
+    }
+    listEl.innerHTML = conversations.map(c => `
     <div class="conv-item ${c.id === activeConvId ? 'active' : ''}" onclick="selectConversation(${c.id})">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.2rem">
         <strong style="font-size:0.86rem;color:var(--navy)">${c.partnerName}</strong>
@@ -261,6 +262,9 @@ async function loadConversations() {
       <div style="font-size:0.74rem;color:var(--grey);margin-bottom:0.2rem">${c.partnerSubtitle}</div>
       <div style="font-size:0.72rem;color:var(--green);font-weight:600">${c.topic}</div>
     </div>`).join('');
+  } catch (err) {
+    listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--red);font-size:0.82rem">Unable to load conversations. Please refresh.</div>';
+  }
 }
 
 async function selectConversation(convId) {
