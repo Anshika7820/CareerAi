@@ -12,8 +12,10 @@ __pycache__/
 *.pyc
 Tests/TestData/isolated_run/
 
-# Uploaded user files
+# Uploaded user files & transient SQLite WAL files
 backend/wwwroot/uploads/
+*.db-shm
+*.db-wal
 
 # OS
 .DS_Store
